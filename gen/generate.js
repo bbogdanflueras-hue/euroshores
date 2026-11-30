@@ -85,7 +85,7 @@ main{max-width:920px;margin:0 auto;padding:28px 20px 60px}.crumbs{font-size:14px
 .hero{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;background:#cfe6ee;margin:16px 0 6px}.credit{font-size:13px;color:#6b7a8d;margin-bottom:18px}.lead{font-size:19px;color:#3d4a5c;margin:12px 0}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:18px 0}.fact{background:#fff;border:1px solid #e8ecf0;border-radius:12px;padding:12px 14px}.fact b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#6b7a8d;margin-bottom:2px}
 .score{display:inline-block;background:#e8a020;color:#1a1a2e;font-weight:700;border-radius:8px;padding:2px 10px;margin-right:8px}.tip{background:#fff7e0;border-left:4px solid #e8a020;padding:12px 16px;border-radius:8px;margin:18px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}.card{background:#fff;border:1px solid #e8ecf0;border-radius:14px;overflow:hidden;text-decoration:none;color:inherit;display:block}.card img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block;background:#cfe6ee}.card div{padding:12px 14px}.card small{color:#6b7a8d}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}.card{background:#fff;border:1px solid #e8ecf0;border-radius:14px;overflow:hidden;text-decoration:none;color:inherit;display:block}.card img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block;background:#cfe6ee}.card div{padding:12px 14px}.card small{color:#6b7a8d}.card{transition:transform .15s,box-shadow .15s}.card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(15,74,99,.12)}.card h3{font-size:17px;color:#0f4a63}.ctags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ctags span{font-size:12px;font-weight:600;background:#eaf4f7;color:#0f4a63;border-radius:999px;padding:2px 9px}summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}summary::-webkit-details-marker{display:none}summary::after{content:"+";font-size:22px;line-height:1;color:#0f6e8a;font-weight:400}details[open]>summary::after{content:"\\2212"}header.top{background:#0b2433;padding:12px 24px;gap:6px 4px;position:sticky;top:0;z-index:50;box-shadow:0 2px 10px rgba(0,0,0,.15)}header.top a:not(.brand):not(.donate){padding:6px 12px;border-radius:999px;font-size:15px;color:#d8e8ee}header.top a:not(.brand):not(.donate):hover{background:rgba(255,255,255,.1);color:#fff}
 details{background:#fff;border:1px solid #e8ecf0;border-radius:10px;padding:12px 16px;margin:10px 0}summary{cursor:pointer;font-weight:600}.guide-text ul{margin:10px 0 10px 22px}.guide-text p{margin:10px 0}
 footer{background:#08202e;color:#cfe3ec;padding:26px 24px;font-size:14px;text-align:center}footer a{color:#9fd3e6}ul.links{list-style:none;display:flex;flex-wrap:wrap;gap:8px 18px;margin:8px 0}
 table.info{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e8ecf0;margin:10px 0}table.info th{text-align:left;width:32%;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#6b7a8d;vertical-align:top;padding:10px 14px;border-bottom:1px solid #eef1f4}table.info td{padding:10px 14px;border-bottom:1px solid #eef1f4}@media(max-width:600px){table.info th{width:38%}}`;
@@ -166,7 +166,7 @@ ${gcTag()}
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3284213732554472" crossorigin="anonymous"></script>
 </head>
 <body>
-<header class="top"><a class="brand" href="${up}">&#9830; ${NAME}</a><style>@media(min-width:701px){header.top .donate{order:99}}</style><a class="donate" href="https://www.paypal.com/paypalme/bogdanf2000" target="_blank" rel="noopener" title="Donate via PayPal to keep EuroShores free and running" style="background:#e8a020;color:#1a1a2e;padding:5px 14px;border-radius:999px;font-weight:600;white-space:nowrap">&#9829; Donate</a><a href="${up}#beaches">Beaches</a><a href="${up}#map-section">Map</a><a href="${up}#countries">Countries</a><a href="${up}#guides">Guides</a><a href="${up}best/">Best of</a><a href="${up}region/">Regions</a><a href="${up}find/">Finder</a></header>
+<header class="top"><a class="brand" href="${up}">&#9830; ${NAME}</a><style>@media(min-width:701px){header.top .donate{order:99}}</style><a class="donate" href="https://www.paypal.com/paypalme/bogdanf2000" target="_blank" rel="noopener" title="Donate via PayPal to keep EuroShores free and running" style="background:#e8a020;color:#1a1a2e;padding:5px 14px;border-radius:999px;font-weight:600;white-space:nowrap">&#9829; Donate</a><a href="${up}">Home</a><a href="${up}#beaches">Beaches</a><a href="${up}#map-section">Map</a><a href="${up}#countries">Countries</a><a href="${up}#guides">Guides</a><a href="${up}best/">Top Rated</a><a href="${up}region/">Regions</a><a href="${up}find/">Finder</a></header>
 <main>
 ${o.body}
 </main>
@@ -197,8 +197,22 @@ function eagerTop(html) {
   }
   return html;
 }
+const BOOK_RE = /booking (is )?(required|needed|mandatory)|must be booked|booked online|book(ed)? (online|ahead)|free permit|authori[sz]ation|need a booking|places are limited|72 hours|daily cap|capped|reservation/i;
+let _BSL = null;
+function cardTags(s) {
+  if (!_BSL) { _BSL = {}; (typeof B !== 'undefined' ? B : []).forEach(x => { _BSL[x.slug] = x; }); }
+  const b = _BSL[s]; if (!b) return '';
+  const t = [];
+  if (b.gem) t.push('Hidden gem');
+  if (BOOK_RE.test(DEEP[b.slug] || '')) t.push('Book ahead');
+  if (b.yr) t.push('All year');
+  if (/^easy/i.test(b.access || '')) t.push('Easy access');
+  return t.length ? '<span class="ctags">' + t.slice(0, 3).map(x => '<span>' + x + '</span>').join('') + '</span>' : '';
+}
+function addCardTags(html) { return html.replace(/(<a class="card" href="[^"]*?)([a-z0-9-]+)(\/">[\s\S]*?)(<\/div><\/a>)/g, (m, a, s, mid, end) => a + s + mid + cardTags(s) + end); }
+
 function write(rel, content) {
-  content = eagerTop(content);
+  content = addCardTags(eagerTop(content));
   const f = path.join(ROOT, rel);
   fs.mkdirSync(path.dirname(f), { recursive: true });
   const bad = content.match(/[^\x00-\x7f]/); if (bad) throw new Error('non-ascii in ' + rel);
@@ -659,7 +673,7 @@ function rdFacts(b) {
   if (/boat only|no car|no road|on foot only|no parking/i.test(p)) pk = 'No car access';
   else if (/free/i.test(p) && !/paid|fee|€|eur/i.test(p)) pk = 'Free';
   else if (/paid|fee|€|eur|charge/i.test(p)) pk = 'Paid';
-  else if (p) { pk = p.split(/[,;(]| - |\u2014|&mdash;/)[0].trim(); if (pk.length > 34) pk = pk.slice(0, 32).replace(/\s+\S*$/, '') + '...'; }
+  else if (p) { pk = p.split(/[,;(:]| - |\u2014|&mdash;/)[0].trim(); if (pk.length > 34) pk = pk.slice(0, 32).replace(/\s+\S*$/, '') + '...'; }
   if (pk) f.push(['park', 'Parking', pk]);
   const fc = String(b.fac || '');
   let fv = '';
@@ -669,7 +683,7 @@ function rdFacts(b) {
   if (fv) f.push(['fac', 'Facilities', fv]);
   if (b.access) f.push(['walk', 'Access', b.access]);
   const d = (typeof DEEP !== 'undefined' && DEEP[b.slug]) ? DEEP[b.slug] : '';
-  if (/booking (is )?(required|needed|mandatory)|must be booked|booked online|free permit|authori[sz]ation|need a booking|places are limited/i.test(d)) f.push(['ticket', 'Booking', 'Needed in summer']);
+  if (BOOK_RE.test(d)) f.push(['ticket', 'Booking', 'Needed in summer']);
   return '<div class="bfacts">' + f.filter(x => x[2]).map(x => '<div class="bfact">' + rdIcon(x[0]) + '<div><b>' + x[1] + '</b><span>' + esc(String(x[2])) + '</span></div></div>').join('') + '</div>';
 }
 function redesign(b, body, more, nearD) {
@@ -695,7 +709,7 @@ function redesign(b, body, more, nearD) {
     'var x0=null;L.addEventListener("touchstart",function(e){x0=e.touches[0].clientX},{passive:true});L.addEventListener("touchend",function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40)show(k+(d<0?1:-1));x0=null});})();</script>';
   return ('<style>' + RD_CSS + '</style>\n' + head + hero + '<div class="bx"><div class="bmain">' + rest + '</div>' + side + '</div>\n' + lb).replace(/[^\x00-\x7f]/g, ch => '&#' + ch.codePointAt(0) + ';');
 }
-const RD_CSS = 'main:has(.bhero){max-width:1240px}.bhero{position:relative;border-radius:18px;overflow:hidden;margin:4px 0 6px;background:#0f4a63}.bhero img.hero{display:block;margin:0;border-radius:0;width:100%;height:auto;aspect-ratio:21/9;object-fit:cover;cursor:zoom-in}@media(max-width:760px){.bhero img.hero{aspect-ratio:4/3}}.bhero-txt{position:absolute;left:0;right:0;bottom:0;padding:70px 28px 22px;background:linear-gradient(rgba(5,25,35,0),rgba(5,25,35,.82));color:#fff;pointer-events:none}.bhero-txt h1{color:#fff;margin:0 0 6px;text-shadow:0 2px 14px rgba(0,0,0,.35)}.bhero-meta{margin:0;font-size:16px;color:#eaf3f6}.bhero-count{position:absolute;top:14px;right:14px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;font-weight:600;padding:6px 12px;border-radius:20px;cursor:pointer}#bactions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 2px}#bactions>div{margin:0!important}.bfacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:14px 0 6px}.bfact{background:#fff;border:1px solid #e8ecf0;border-radius:12px;padding:12px 14px;display:flex;gap:11px;align-items:center}.bfact svg{flex:none;color:#0f6e8a}.bfact b{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:#6b7a8d;font-weight:600}.bfact span{display:block;font-weight:600;color:#1a1a2e;font-size:15px;line-height:1.3}.bx{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:36px;align-items:start}.bside{position:sticky;top:16px;display:flex;flex-direction:column;gap:14px;margin-top:34px}.bcard{background:#fff;border:1px solid #e8ecf0;border-radius:14px;padding:14px}.bcard h3{font-family:"Playfair Display",serif;color:#0f4a63;font-size:18px;margin:0 0 8px}.bmap{width:100%;height:230px;border:0;border-radius:10px;display:block}.bnear a{display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit;padding:8px 0;border-top:1px solid #f0f2f4}.bnear img{width:64px;height:48px;object-fit:cover;border-radius:8px;flex:none}.bnear small{color:#6b7a8d}@media(max-width:980px){.bx{grid-template-columns:1fr;gap:0}.bside{position:static;margin-top:24px}}main figure img{cursor:zoom-in}.lb{position:fixed;inset:0;background:rgba(5,15,22,.94);z-index:9999;display:none;align-items:center;justify-content:center}.lb.on{display:flex}.lb img{max-width:92vw;max-height:84vh;border-radius:8px}.lb button{position:absolute;background:rgba(255,255,255,.14);color:#fff;border:0;font-size:30px;line-height:1;width:50px;height:50px;border-radius:50%;cursor:pointer}.lb .lbx{top:16px;right:16px}.lb .lbp{left:16px;top:calc(50% - 25px)}.lb .lbn{right:16px;top:calc(50% - 25px)}.lb .lbc{position:absolute;bottom:18px;color:#fff;font-size:14px}';
+const RD_CSS = 'main:has(.bhero){max-width:1240px}.bhero{position:relative;border-radius:18px;overflow:hidden;margin:4px 0 6px;background:#0f4a63}.bhero img.hero{display:block;margin:0;border-radius:0;width:100%;height:auto;aspect-ratio:21/9;object-fit:cover;cursor:zoom-in}@media(max-width:760px){.bhero img.hero{aspect-ratio:4/3}}.bhero-txt{position:absolute;left:0;right:0;bottom:0;padding:70px 28px 22px;background:linear-gradient(rgba(5,25,35,0),rgba(5,25,35,.82));color:#fff;pointer-events:none}.bhero-txt h1{color:#fff;margin:0 0 6px;text-shadow:0 2px 14px rgba(0,0,0,.35)}.bhero-meta{margin:0;font-size:16px;color:#eaf3f6}.bhero-count{position:absolute;top:14px;right:14px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;font-weight:600;padding:6px 12px;border-radius:20px;cursor:pointer}#bactions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 2px}#bactions>div{margin:0!important}.bfacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:14px 0 6px}.bfact{background:#fff;border:1px solid #e8ecf0;border-radius:12px;padding:12px 14px;display:flex;gap:11px;align-items:center}.bfact svg{flex:none;color:#0f6e8a}.bfact b{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:#6b7a8d;font-weight:600}.bfact span{display:block;font-weight:600;color:#1a1a2e;font-size:15px;line-height:1.3}.bx{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:36px;align-items:start}.bside{position:sticky;top:80px;display:flex;flex-direction:column;gap:14px;margin-top:34px}.bcard{background:#fff;border:1px solid #e8ecf0;border-radius:14px;padding:14px}.bcard h3{font-family:"Playfair Display",serif;color:#0f4a63;font-size:18px;margin:0 0 8px}.bmap{width:100%;height:230px;border:0;border-radius:10px;display:block}.bnear a{display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit;padding:8px 0;border-top:1px solid #f0f2f4}.bnear img{width:64px;height:48px;object-fit:cover;border-radius:8px;flex:none}.bnear small{color:#6b7a8d}@media(max-width:980px){.bx{grid-template-columns:1fr;gap:0}.bside{position:static;margin-top:24px}}main figure img{cursor:zoom-in}.lb{position:fixed;inset:0;background:rgba(5,15,22,.94);z-index:9999;display:none;align-items:center;justify-content:center}.lb.on{display:flex}.lb img{max-width:92vw;max-height:84vh;border-radius:8px}.lb button{position:absolute;background:rgba(255,255,255,.14);color:#fff;border:0;font-size:30px;line-height:1;width:50px;height:50px;border-radius:50%;cursor:pointer}.lb .lbx{top:16px;right:16px}.lb .lbp{left:16px;top:calc(50% - 25px)}.lb .lbn{right:16px;top:calc(50% - 25px)}.lb .lbc{position:absolute;bottom:18px;color:#fff;font-size:14px}';
 
 // ---- beach pages
 B.forEach(b => {
