@@ -197,14 +197,14 @@ function eagerTop(html) {
   }
   return html;
 }
-const BOOK_RE = /booking (is )?(required|needed|mandatory)|must be booked|booked online|book(ed)? (online|ahead)|free permit|authori[sz]ation|need a booking|places are limited|72 hours|daily cap|capped|reservation/i;
+const BOOK_RE = /booking (is )?(required|needed|mandatory)|must be booked|booked online|book(ed)? (online|ahead)|free permit|authori[sz]ation|need a booking|places are limited|72 hours|daily cap|capped|needs a reservation|reservation (is )?(required|needed|mandatory)/i;
 let _BSL = null;
 function cardTags(s) {
   if (!_BSL) { _BSL = {}; (typeof B !== 'undefined' ? B : []).forEach(x => { _BSL[x.slug] = x; }); }
   const b = _BSL[s]; if (!b) return '';
   const t = [];
   if (b.gem) t.push('Hidden gem');
-  if (BOOK_RE.test(DEEP[b.slug] || '')) t.push('Book ahead');
+  if (BOOK_RE.test((DEEP[b.slug] || '') + ' ' + (b.tip || ''))) t.push('Book ahead');
   if (b.yr) t.push('All year');
   if (/^easy/i.test(b.access || '')) t.push('Easy access');
   return t.length ? '<span class="ctags">' + t.slice(0, 3).map(x => '<span>' + x + '</span>').join('') + '</span>' : '';
@@ -683,7 +683,7 @@ function rdFacts(b) {
   if (fv) f.push(['fac', 'Facilities', fv]);
   if (b.access) f.push(['walk', 'Access', b.access]);
   const d = (typeof DEEP !== 'undefined' && DEEP[b.slug]) ? DEEP[b.slug] : '';
-  if (BOOK_RE.test(d)) f.push(['ticket', 'Booking', 'Needed in summer']);
+  if (BOOK_RE.test(d + ' ' + (b.tip || ''))) f.push(['ticket', 'Booking', 'Needed in summer']);
   return '<div class="bfacts">' + f.filter(x => x[2]).map(x => '<div class="bfact">' + rdIcon(x[0]) + '<div><b>' + x[1] + '</b><span>' + esc(String(x[2])) + '</span></div></div>').join('') + '</div>';
 }
 function redesign(b, body, more, nearD) {
