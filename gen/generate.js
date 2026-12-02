@@ -213,7 +213,7 @@ function cardTags(s) {
 function addCardTags(html) { return html.replace(/(<a class="card" href="[^"]*?)([a-z0-9-]+)(\/">[\s\S]*?)(<\/div><\/a>)/g, (m, a, s, mid, end) => a + s + mid + cardTags(s) + end); }
 
 function write(rel, content) {
-  content = addCardTags(eagerTop(content));
+  content = addCardTags(eagerTop(listExtra(rel, content)));
   const f = path.join(ROOT, rel);
   fs.mkdirSync(path.dirname(f), { recursive: true });
   const bad = content.match(/[^\x00-\x7f]/); if (bad) throw new Error('non-ascii in ' + rel);
@@ -614,6 +614,59 @@ function seasonMonths(season) {
   for (let i = a; out.length < 13; i = (i + 1) % 12) { out.push(MONTHS[i]); if (i === z) break; }
   return out;
 }
+// Extra editorial blocks for list pages (injected in write())
+const LEXTRA = {
+  'best/family-beaches-in-france/index.html': {
+    html: '<h2 id="fam-guide">Which French coast suits your family?</h2>' +
+      '<p>France has three very different family coasts, and the right one depends on the age of your children more than on the rating. Use this as a quick filter before you pick a beach from the list.</p>' +
+      '<h3>Mediterranean and Corsica: calm, warm, no tide</h3>' +
+      '<p>Best for toddlers and young swimmers. The sea barely rises or falls, waves are usually small in July and August and the water is the warmest in France, often 24 to 26 degrees C by late summer. Good starting points are <a href="../../beach/palombaggia/">Palombaggia</a>, <a href="../../beach/santa-giulia/">Santa Giulia</a> and <a href="../../beach/rondinara-beach/">Rondinara</a> in southern Corsica, <a href="../../beach/plage-notre-dame-porquerolles/">Plage Notre-Dame</a> on car-free Porquerolles, and <a href="../../beach/plage-de-cabasson/">Cabasson</a> or <a href="../../beach/plage-de-cavaliere-le-lavandou/">Cavaliere</a> on the Var coast. For long, wide sand with space to spread out, <a href="../../beach/espiguette-beach-le-grau-du-roi/">Espiguette</a> near Le Grau-du-Roi is hard to beat. The trade-off: these beaches are the busiest in France in August, and parking fills early.</p>' +
+      '<h3>Brittany, Normandy and the Channel: tides and rock pools</h3>' +
+      '<p>Best for children who like exploring. The tides here are among the largest in Europe, so a beach can be a short paddle at high tide and a huge flat playground at low tide, with rock pools, crabs and shells. The water is cooler, usually 17 to 19 degrees C in August. Sheltered bays such as <a href="../../beach/plage-de-morgat-crozon/">Morgat</a>, <a href="../../beach/plage-du-val-andre-brittany/">Val-Andre</a> and <a href="../../beach/plage-de-carnac/">Carnac</a> are the easiest; <a href="../../beach/plage-de-deauville/">Deauville</a> adds a promenade and facilities. Check the tide times each morning: the sea can come in fast over flat sand.</p>' +
+      '<h3>Atlantic south-west: big waves, swim only between the flags</h3>' +
+      '<p>Best for older children and teenagers who can swim well. From the Gironde to the Basque coast the surf is strong and the beaches have baines, sand-bank channels that look calm but can pull swimmers out to sea, especially around the middle of the tide. The prefecture and lifeguards say the same thing every summer: swim only in the supervised zone between the flags. The calmest options are protected bays such as <a href="../../beach/plage-de-saint-jean-de-luz/">Saint-Jean-de-Luz</a>, which is sheltered by sea walls, and <a href="../../beach/plage-des-dames-noirmoutier/">Plage des Dames</a> on Noirmoutier further north.</p>' +
+      '<p>A few beaches on this list are open, wave-exposed shores that suit families for the sand and the space rather than for swimming: <a href="../../beach/pointe-de-la-torche/">Pointe de la Torche</a> and <a href="../../beach/baie-des-trepasses/">Baie des Trepasses</a> in Finistere and <a href="../../beach/wissant-beach-cote-d-opale/">Wissant</a> on the Opal Coast. Go there for walks, kites and sandcastles, and only paddle when the flag is green.</p>' +
+      '<h2 id="fam-flags">Beach flags in France: what they mean</h2>' +
+      '<p>Since 2022 French beaches use a standard set of flags, shown only when lifeguards are on duty:</p>' +
+      '<ul><li><strong>Green:</strong> swimming is supervised and there is no particular danger.</li>' +
+      '<li><strong>Yellow:</strong> swimming is supervised but conditions are risky. Keep small children in the shallows.</li>' +
+      '<li><strong>Red:</strong> swimming is forbidden.</li>' +
+      '<li><strong>Purple:</strong> pollution or dangerous marine life. Stay out of the water.</li>' +
+      '<li><strong>Two red-and-yellow flags:</strong> the edges of the supervised swimming zone. Swim between them.</li>' +
+      '<li><strong>Black-and-white check:</strong> a zone for surfing and water sports, not for swimming.</li>' +
+      '<li><strong>No flag on the mast:</strong> the beach is not supervised at that moment.</li></ul>' +
+      '<p>Most lifeguard posts open only in July and August, with some resorts starting in June or staying open into September, and usually only during the day. If you travel in May, June or late September, assume the beach may have no lifeguard and choose a calm bay.</p>' +
+      '<h2 id="fam-tips">Family checklist for French beaches</h2>' +
+      '<ul><li><strong>Look for the Blue Flag (Pavillon Bleu).</strong> It is separate from the safety flags and marks beaches that meet water-quality and service standards. Close to 400 French beaches have it each year, with the Var and Occitanie coasts among the leaders.</li>' +
+      '<li><strong>Arrive before 10am in July and August.</strong> Car parks at the best family beaches on the Riviera and in Corsica are often full by mid-morning.</li>' +
+      '<li><strong>Bring shade.</strong> Many of the wildest beaches on this list, especially in Corsica and Brittany, have no sunbeds or parasols to hire.</li>' +
+      '<li><strong>Pack water shoes for rocky edges</strong> in Corsica and the Var, and for rock pools in Brittany.</li>' +
+      '<li><strong>Check the tide</strong> on the Channel and Atlantic coasts, and plan your day around low tide if your children want rock pools.</li></ul>' +
+      '<p style="font-size:14px;color:#6b7a8d">Checked December 2026. Sources: <a href="https://www.service-public.gouv.fr/particuliers/actualites/A15715?lang=en" rel="nofollow">Service-Public.fr: beach flags</a>, <a href="https://www.prefectures-regions.gouv.fr/nouvelle-aquitaine/Grands-dossiers/Baignade-sur-le-littoral-conseils-de-prudence" rel="nofollow">Prefecture of Nouvelle-Aquitaine: swimming safety</a>, <a href="https://www.pavillonbleu.org/" rel="nofollow">Pavillon Bleu France</a>.</p>',
+    faqs: [
+      ['Which coast in France is best for toddlers?', 'The Mediterranean and Corsica. There is almost no tide, waves are usually small in summer and the water is the warmest in France. Sheltered sandy bays such as Palombaggia, Santa Giulia, Plage Notre-Dame on Porquerolles and Cabasson are good choices.'],
+      ['Are Atlantic beaches in France safe for children?', 'They can be, if you swim only in the supervised zone between the flags. The south-west coast has strong waves and baines, channels that can pull swimmers out to sea. For young children choose a sheltered bay such as Saint-Jean-de-Luz, and keep them in the shallows when the flag is yellow.'],
+      ['What do the flags on French beaches mean?', 'Green means supervised swimming with no particular danger, yellow means supervised but risky, red means swimming is forbidden and purple means pollution or dangerous marine life. Two red-and-yellow flags mark the supervised zone. No flag on the mast means no lifeguard is on duty.'],
+      ['When are French beaches supervised by lifeguards?', 'Most lifeguard posts open in July and August, during the day. Some resorts start in June or stay open into September. Outside those weeks assume there is no lifeguard and pick a calm, sheltered beach.']
+    ]
+  }
+};
+function listExtra(rel, content) {
+  const x = LEXTRA[rel];
+  if (!x) return content;
+  const e = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const at = content.indexOf('<h2 id="picked">');
+  if (at < 0) return content;
+  content = content.slice(0, at) + x.html + '\n' + content.slice(at);
+  const det = x.faqs.map(f => '<details><summary>' + e(f[0]) + '</summary><p>' + e(f[1]) + '</p></details>').join('\n');
+  const fq = content.indexOf('<h2 id="faq">');
+  if (fq >= 0) { const end = content.indexOf('\n', fq); content = content.slice(0, end + 1) + det + '\n' + content.slice(end + 1); }
+  const q = x.faqs.map(f => JSON.stringify({ '@type': 'Question', name: f[0], acceptedAnswer: { '@type': 'Answer', text: f[1] } })).join(',');
+  content = content.replace('"@type":"FAQPage","mainEntity":[', m => m + q + ',');
+  content = content.replace('<a href="#picked">How we picked</a>', '<a href="#fam-guide">Which coast</a> &middot; <a href="#fam-flags">Beach flags</a> &middot; <a href="#picked">How we picked</a>');
+  return content;
+}
+
 const LISTS = require('./lists.js')({ B: BU, CL, slug, esc, imgUrl, stars, SITE, NAME, D, seasonMonths, MONTHS, layout, write, HUBS, hubOf, INFO });
 const pick = (s, arr) => arr[[...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % arr.length];
 const ACC_VAR = {
