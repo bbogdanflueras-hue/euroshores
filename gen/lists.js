@@ -21,12 +21,12 @@ module.exports = function (c) {
     defs.push(d); by[id] = d;
     list.forEach(function (b) { (memb[b.id] = memb[b.id] || []).push(d); });
   }
-  var isFam = function (b) { return b.access === 'Easy' && (b.type === 'sandy' || b.type === 'pink'); };
+  var isFam = function (b) { return b.access === 'Easy' && (b.type === 'sandy' || b.type === 'pink') && !b.nofam; };
   var HOW = {
     top: 'Ranked by our editorial score, which weighs scenery, water quality, access and facilities.',
     type: 'Included when the shoreline is mostly of this type, then ranked by our editorial score.',
     easy: 'Included when our access rating is Easy (a short, flat walk or direct road access), then ranked by editorial score.',
-    family: 'Included when access is rated Easy and the shore is sand or pink sand, which is gentler for children, then ranked by editorial score.',
+    family: 'Included when access is rated Easy and the shore is sand or pink sand, which is gentler for children, then ranked by editorial score. Beaches known for strong surf or currents are left out.',
     gem: 'Included when we flag the beach as a hidden gem, meaning it is quieter than the headline beaches nearby, then ranked by editorial score.',
     month: 'Included when the beach usual swimming season covers the month, then ranked by editorial score.'
   };
@@ -119,9 +119,9 @@ module.exports = function (c) {
     var easyN = L.filter(function (b) { return b.access === 'Easy'; }).length, gemN = L.filter(function (b) { return b.gem; }).length;
     var rng = monthStats(L), tmp = avg(L, 'temp');
     var lead1 = 'We rank the ' + (d.total > n ? 'top ' + n + ' of ' + d.total : String(n)) + ' ' + d.crit + '. ' + t1.name + ' (' + t1.country + ') comes first with ' + stars(t1.rating) + ', followed by ' + names(L.slice(1), 2) + '.';
-    var lead2 = 'The sea reaches about ' + tmp + ' degrees C in season, and most of these beaches are at their best from ' + rng + '. ' + easyN + ' of the ' + n + ' have easy access' + (gemN ? ', and ' + gemN + ' are hidden gems' : '') + '.';
+    var lead2 = 'Across these beaches the sea averages about ' + tmp + ' degrees C in season (' + Math.min.apply(null, L.map(function (b) { return b.temp; })) + ' to ' + Math.max.apply(null, L.map(function (b) { return b.temp; })) + ' degrees C depending on the beach), and most of these beaches are at their best from ' + rng + '. ' + easyN + ' of the ' + n + ' have easy access' + (gemN ? ', and ' + gemN + ' are hidden gems' : '') + '.';
     var cards = L.map(function (b, i) {
-      return '<a class="card" href="../../beach/' + b.slug + '/"><img src="' + imgUrl(b, 500) + '" alt="' + esc(b.name + ', ' + b.loc) + '" loading="lazy" width="500" height="333"/><div><h3><span class="rank">' + (i + 1) + '</span>' + esc(b.name) + '</h3><small>' + esc(b.loc) + ' &middot; ' + stars(b.rating) + ' &middot; ' + esc(b.access) + ' access &middot; about ' + b.temp + ' &deg;C</small><p style="font-size:14px;margin-top:6px">' + esc(first(b.desc)) + '</p></div></a>';
+      return '<a class="card" href="../../beach/' + b.slug + '/"><img src="' + imgUrl(b, 500) + '" alt="' + esc(b.name + ', ' + b.loc) + '" loading="lazy" width="500" height="333"/><div><h3><span class="rank">' + (i + 1) + '</span>' + esc(b.name) + '</h3><small>' + esc(b.locd || b.loc) + ' &middot; ' + stars(b.rating) + ' &middot; ' + esc(b.access) + ' access &middot; about ' + b.temp + ' &deg;C</small><p style="font-size:14px;margin-top:6px">' + esc(first(b.desc)) + '</p></div></a>';
     }).join('');
     var rows = L.map(function (b, i) {
       return '<tr><td>' + (i + 1) + '</td><td><a href="../../beach/' + b.slug + '/">' + esc(b.name) + '</a></td><td>' + esc(b.country) + '</td><td>' + b.rating.toFixed(1) + '</td><td>' + b.temp + ' &deg;C</td><td>' + esc(b.season) + '</td><td>' + esc(b.access) + '</td></tr>';
@@ -139,8 +139,9 @@ module.exports = function (c) {
       { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(function (f) { return { '@type': 'Question', name: f[0], acceptedAnswer: { '@type': 'Answer', text: f[1] } }; }) }
     ];
     var ctry = d.country ? CL.filter(function (x) { return x.name === d.country; })[0] : null;
-    var body = CSSX + '<div class="crumbs"><a href="../../">' + NAME + '</a> &rsaquo; <a href="../">Best of</a> &rsaquo; ' + esc(d.h1) + '</div>\n<h1>' + esc(d.h1) + '</h1>\n<p class="lead">' + esc(lead1) + '</p>\n<p>' + esc(lead2) + '</p>\n<p class="noprint"><a href="' + pinUrl(d, t1) + '" target="_blank" rel="noopener" style="display:inline-block;background:#e60023;color:#fff;padding:8px 18px;border-radius:999px;font-weight:600;text-decoration:none">Save on Pinterest</a></p>\n<div class="grid">' + cards + '</div>\n' +
-      '<nav class="toc" aria-label="On this page"><strong>On this page:</strong> <a href="#compare">Quick comparison</a> &middot; <a href="#picked">How we picked</a> &middot; <a href="#faq">FAQ</a> &middot; <a href="#more">More lists</a></nav>\n<h2 id="compare">Quick comparison</h2>\n<div class="cmpw"><table class="cmp"><tr><th>#</th><th>Beach</th><th>Country</th><th>Score</th><th>Water</th><th>Best season</th><th>Access</th></tr>' + rows + '</table></div>\n' +
+    var body = CSSX + '<div class="crumbs"><a href="../../">' + NAME + '</a> &rsaquo; <a href="../">Best of</a> &rsaquo; ' + esc(d.h1) + '</div>\n<h1>' + esc(d.h1) + '</h1>\n<p class="lead">' + esc(lead1) + '</p>\n<p>' + esc(lead2) + '</p>\n<p class="noprint"><a href="' + pinUrl(d, t1) + '" target="_blank" rel="noopener" style="display:inline-block;background:#e60023;color:#fff;padding:8px 18px;border-radius:999px;font-weight:600;text-decoration:none">Save on Pinterest</a></p>\n' +
+      '<nav class="toc" aria-label="On this page"><strong>On this page:</strong> <a href="#compare">Quick comparison</a> &middot; <a href="#ranked">Full ranking</a> &middot; <a href="#picked">How we picked</a> &middot; <a href="#faq">FAQ</a> &middot; <a href="#more">More lists</a></nav>\n<h2 id="compare">Quick comparison</h2>\n<div class="cmpw"><table class="cmp"><tr><th>#</th><th>Beach</th><th>Country</th><th>Score</th><th>Water</th><th>Best season</th><th>Access</th></tr>' + rows + '</table></div>\n' +
+      '<h2 id="ranked">The full ranking</h2>\n<div class="grid">' + cards + '</div>\n' +
       '<h2 id="picked">How we picked these beaches</h2>\n<p>' + esc(d.how) + ' See <a href="../../about/">how we rate beaches</a> for the full method.</p>\n' +
       '<h2 id="faq">Frequently asked questions</h2>\n' + faqs.map(function (f) { return '<details><summary>' + esc(f[0]) + '</summary><p>' + esc(f[1]) + '</p></details>'; }).join('\n') + '\n' +
       '<h2 id="more">More lists</h2>\n<ul class="links">' + rel2.map(function (x) { return '<li><a href="../' + x.slug + '/">' + esc(x.h1) + '</a></li>'; }).join('') + '</ul>\n' +
