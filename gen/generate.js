@@ -280,7 +280,7 @@ function cardTags(s) {
 function addCardTags(html) { return html.replace(/(<a class="card" href="[^"]*?)([a-z0-9-]+)(\/">[\s\S]*?)(<\/div><\/a>)/g, (m, a, s, mid, end) => a + s + mid + cardTags(s) + end); }
 
 function write(rel, content) {
-  content = addCardTags(eagerTop(addAff(rel, listExtra(rel, content))));
+  content = addCardTags(eagerTop(countryExtra(rel, addAff(rel, listExtra(rel, content)))));
   const f = path.join(ROOT, rel);
   fs.mkdirSync(path.dirname(f), { recursive: true });
   const bad = content.match(/[^\x00-\x7f]/); if (bad) throw new Error('non-ascii in ' + rel);
@@ -757,6 +757,36 @@ function addAff(rel, content) {
   if (!b) return content;
   const at = content.indexOf('<h2>Frequently asked questions');
   return at < 0 ? content : content.slice(0, at) + affBox(b) + content.slice(at);
+}
+
+// Country pages: sea temperature by month + quick picks (data-driven, from SST and beach data)
+function countryExtra(rel, content) {
+  const m = rel.match(/^country\/([a-z-]+)\/index\.html$/);
+  if (!m || typeof SST === 'undefined') return content;
+  const c = CL.find(x => x.slug === m[1]);
+  if (!c) return content;
+  const at = content.indexOf('<h2>About beaches in');
+  if (at < 0) return content;
+  const L = c.list.filter(b => SST[b.slug]);
+  if (L.length < 3) return content;
+  const MN = ['May', 'June', 'July', 'August', 'September', 'October'], IX = [4, 5, 6, 7, 8, 9];
+  const av = i => (L.reduce((s, b) => s + SST[b.slug][i], 0) / L.length);
+  const mx = i => L.reduce((p, b) => SST[b.slug][i] > SST[p.slug][i] ? b : p, L[0]);
+  const lk = b => '<a href="../../beach/' + b.slug + '/">' + esc(b.name) + '</a>';
+  let h = '<h2 id="sea-temp">Sea temperature in ' + esc(c.name) + ' by month</h2><p>Average sea temperature across the ' + L.length + ' beaches we list in ' + esc(c.name) + ', from long-term NOAA satellite records, with the warmest beach each month.</p><div class="cmpw"><table class="cmp"><tr><th>Month</th><th>Average sea</th><th>Warmest beach</th></tr>' +
+    IX.map((i, k) => { const w = mx(i); return '<tr><td>' + MN[k] + '</td><td>' + av(i).toFixed(1) + ' &deg;C</td><td>' + lk(w) + ' (' + SST[w.slug][i].toFixed(1) + ' &deg;C)</td></tr>'; }).join('') + '</table></div>';
+  const best = arr => arr.slice().sort((a, b) => b.rating - a.rating)[0];
+  const picks = [
+    ['Best sandy beach', best(c.list.filter(b => b.type === 'sandy' || b.type === 'pink'))],
+    ['Best for families', best(c.list.filter(b => b.access === 'Easy' && (b.type === 'sandy' || b.type === 'pink') && !b.nofam))],
+    ['Best hidden gem', best(c.list.filter(b => b.gem))],
+    ['Best for clear water and snorkelling', best(c.list.filter(b => b.type === 'rocky' || b.type === 'pebble'))],
+    ['Easiest to reach', best(c.list.filter(b => b.access === 'Easy'))]
+  ].filter(p => p[1]);
+  const seen = new Set();
+  const rows = picks.filter(p => { if (seen.has(p[1].slug)) return false; seen.add(p[1].slug); return true; });
+  if (rows.length) h += '<h2 id="quick-picks">Best beaches in ' + esc(c.name) + ' at a glance</h2><ul>' + rows.map(p => '<li><strong>' + p[0] + ':</strong> ' + lk(p[1]) + ' (' + esc(p[1].locd || p[1].loc) + ', ' + p[1].rating.toFixed(1) + ' / 5)</li>').join('') + '</ul>';
+  return content.slice(0, at) + h + '\n' + content.slice(at);
 }
 
 const LISTS = require('./lists.js')({ B: BU, CL, slug, esc, imgUrl, stars, SITE, NAME, D, seasonMonths, MONTHS, layout, write, HUBS, hubOf, INFO });
