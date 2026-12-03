@@ -70,8 +70,30 @@ B.forEach(b => { const p = D.PH[b.id]; b.wm = p.f; b.cr = p; });
 // Nov 2026: drop placeholder parking text; year-round seasons for subtropical islands, longer season for Cyprus
 B.forEach(b => { if (/not confirmed/i.test(b.park || '')) b.park = ''; b.tip = String(b.tip || '').replace(/[^.]*not confirmed[^.]*\.\s*/gi, '').trim(); const w = (b.loc || '') + ' ' + (b.country || ''); if (/Canary Islands|Tenerife|Gran Canaria|Lanzarote|Fuerteventura|La Gomera|El Hierro|Madeira|Porto Santo/i.test(w)) { b.season = 'Year-round'; b.yr = true; } else if (/Cyprus/i.test(b.country || '')) b.season = 'May\u2013November'; });
 const BY = {}; B.forEach(b => BY[b.id] = b);
-const CANON = { elafonisi: 'elafonissi', catedrales: 'catedrais', brela: 'rata', falasarna: 'falassarna', isaruttas: 'arutas', sessalines: 'salines', fornillo: 'positano', mellieha: 'ghadira' };
+const CANON = { elafonisi: 'elafonissi', catedrales: 'catedrais', brela: 'rata', falasarna: 'falassarna', isaruttas: 'arutas', sessalines: 'salines', fornillo: 'positano', mellieha: 'ghadira', sesilletes: 'illetes', porquerolles: 'notredame', platjademuro: 'muro', serapo: 'gaeta', cannes: 'croisette' };
 const BU = B.filter(b => !CANON[b.id]);
+// Editorial overrides (Dec 2026 review): famous or busy beaches are not "hidden gems"; beaches with strong surf or currents stay off family lists; card locations skip parts already in the beach name.
+const NOTGEM = new Set(['kleftiko', 'preveli', 'seitan', 'ksamil', 'stpeter', 'butterfly', 'iztuzu', 'cadaques', 'calella', 'collioure', 'villefranche', 'vasto', 'praiano', 'deia', 'troia', 'martinhal', 'orebic', 'xlendi', 'mogan', 'medano', 'gumusluk', 'vasiliki']);
+const NOFAM_RX = /strong (surf|swell|current|waves|undertow|rip)|currents? (can be|are) strong|rip current|riptide|undertow|dangerous (current|waves|swim|sea)|powerful (waves|surf|swell)|heavy surf|\bbaines?\b|big waves|swell can be strong|surf can be strong|not (suitable|safe) for (swimming|children)|swimming (is |can be )?(dangerous|risky)|surf beach/i;
+B.forEach(b => {
+  if (NOTGEM.has(b.id)) b.gem = 0;
+  b.nofam = NOFAM_RX.test((b.desc || '') + ' ' + (b.tip || '')) || /lacanau|pointe de la torche|trepass/i.test(b.name);
+  const parts = String(b.loc || '').split(/,\s*/);
+  const keep = parts.filter(p => p && !new RegExp('\\b' + p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(b.name));
+  b.locd = keep.length ? keep.join(', ') : b.loc;
+});
+function seasonGroups(list) {
+  const g = {};
+  list.forEach(x => { (g[x.season] = g[x.season] || []).push(esc(x.name)); });
+  const and = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0];
+  return Object.keys(g).sort((a, b) => g[b].length - g[a].length).map((k, i) => {
+    const n = g[k], when = /year/i.test(k) ? 'good all year round' : (n.length > 1 ? 'at their best in ' : 'at its best in ') + esc(k);
+    if (i === 0 && n.length > 2 && n.length * 2 >= list.length) return 'Most of the top ' + list.length + ' beaches here are ' + when + ', including ' + and(n) + '.';
+    return and(n) + (n.length > 1 ? ' are ' : ' is ') + when + '.';
+  }).join(' ');
+}
+
+
 let EXTRA_G = []; try { EXTRA_G = JSON.parse(fs.readFileSync(path.join(ROOT, 'gen', 'extra-guides.json'), 'utf8')); } catch (e) {}
 const GUIDES = D.GUIDES.concat(EXTRA_G).map(g => Object.assign({}, g, { slug: slug(g.title), ptitle: plain(g.title) }));
 const countries = {};
@@ -642,7 +664,7 @@ const LEXTRA = {
     html: '<h2 id="fam-guide">Which French coast suits your family?</h2>' +
       '<p>France has three very different family coasts, and the right one depends on the age of your children more than on the rating. Use this as a quick filter before you pick a beach from the list.</p>' +
       '<h3>Mediterranean and Corsica: calm, warm, no tide</h3>' +
-      '<p>Best for toddlers and young swimmers. The sea barely rises or falls, waves are usually small in July and August and the water is the warmest in France, often 24 to 26 degrees C by late summer. Good starting points are <a href="../../beach/palombaggia/">Palombaggia</a>, <a href="../../beach/santa-giulia/">Santa Giulia</a> and <a href="../../beach/rondinara-beach/">Rondinara</a> in southern Corsica, <a href="../../beach/plage-notre-dame-porquerolles/">Plage Notre-Dame</a> on car-free Porquerolles, and <a href="../../beach/plage-de-cabasson/">Cabasson</a> or <a href="../../beach/plage-de-cavaliere-le-lavandou/">Cavaliere</a> on the Var coast. For long, wide sand with space to spread out, <a href="../../beach/espiguette-beach-le-grau-du-roi/">Espiguette</a> near Le Grau-du-Roi is hard to beat. The trade-off: these beaches are the busiest in France in August, and parking fills early.</p>' +
+      '<p>Best for toddlers and young swimmers. The sea barely rises or falls, waves are usually small in July and August and the water is the warmest in France, often 24 to 26 degrees C by late summer. Good starting points are <a href="../../beach/palombaggia/">Palombaggia</a>, <a href="../../beach/santa-giulia/">Santa Giulia</a> and <a href="../../beach/rondinara-beach/">Rondinara</a> in southern Corsica, <a href="../../beach/plage-notre-dame/">Plage Notre-Dame</a> on car-free Porquerolles, and <a href="../../beach/plage-de-cabasson/">Cabasson</a> or <a href="../../beach/plage-de-cavaliere-le-lavandou/">Cavaliere</a> on the Var coast. For long, wide sand with space to spread out, <a href="../../beach/espiguette-beach-le-grau-du-roi/">Espiguette</a> near Le Grau-du-Roi is hard to beat. The trade-off: these beaches are the busiest in France in August, and parking fills early.</p>' +
       '<h3>Brittany, Normandy and the Channel: tides and rock pools</h3>' +
       '<p>Best for children who like exploring. The tides here are among the largest in Europe, so a beach can be a short paddle at high tide and a huge flat playground at low tide, with rock pools, crabs and shells. The water is cooler, usually 17 to 19 degrees C in August. Sheltered bays such as <a href="../../beach/plage-de-morgat-crozon/">Morgat</a>, <a href="../../beach/plage-du-val-andre-brittany/">Val-Andre</a> and <a href="../../beach/plage-de-carnac/">Carnac</a> are the easiest; <a href="../../beach/plage-de-deauville/">Deauville</a> adds a promenade and facilities. Check the tide times each morning: the sea can come in fast over flat sand.</p>' +
       '<h3>Atlantic south-west: big waves, swim only between the flags</h3>' +
@@ -772,7 +794,7 @@ function redesign(b, body, more, nearD) {
     '<div class="bhero-txt"><h1>' + m[1] + '</h1><p class="bhero-meta">' + m[2] + '</p></div></div>\n' + m[4] + '\n<div id="bactions"></div>\n' + rdFacts(b) + '\n';
   const bb = 0.02, ba = 0.012;
   const map = '<iframe class="bmap" loading="lazy" title="Map of ' + esc(b.name) + '" src="https://www.openstreetmap.org/export/embed.html?bbox=' + (b.lng - bb).toFixed(4) + '%2C' + (b.lat - ba).toFixed(4) + '%2C' + (b.lng + bb).toFixed(4) + '%2C' + (b.lat + ba).toFixed(4) + '&amp;layer=mapnik&amp;marker=' + b.lat + '%2C' + b.lng + '"></iframe><p style="margin:6px 0 0;font-size:13px"><a href="https://www.openstreetmap.org/?mlat=' + b.lat + '&amp;mlon=' + b.lng + '#map=14/' + b.lat + '/' + b.lng + '" rel="noopener">Open larger map</a></p>';
-  const near = (more || []).slice(0, 4).map(x => '<a href="../' + x.slug + '/"><img src="' + imgUrl(x, 500) + '" alt="" loading="lazy" width="64" height="48"/><span><strong>' + esc(x.name) + '</strong><br/><small>' + (nearD && nearD[x.id] != null ? Math.round(nearD[x.id]) + ' km away' : esc(x.loc)) + '</small></span></a>').join('');
+  const near = (more || []).slice(0, 4).map(x => '<a href="../' + x.slug + '/"><img src="' + imgUrl(x, 500) + '" alt="" loading="lazy" width="64" height="48"/><span><strong>' + esc(x.name) + '</strong><br/><small>' + (nearD && nearD[x.id] != null ? Math.round(nearD[x.id]) + ' km away' : esc(x.locd || x.loc)) + '</small></span></a>').join('');
   const side = '<aside class="bside"><div class="bcard"><h3>Location</h3>' + map + '</div>' + (near ? '<div class="bcard bnear"><h3>Nearby beaches</h3>' + near + '</div>' : '') + '</aside>';
   const lb = '<div class="lb" id="lb" role="dialog" aria-label="Photo viewer"><button class="lbx" aria-label="Close">×</button><button class="lbp" aria-label="Previous">‹</button><img alt=""/><button class="lbn" aria-label="Next">›</button><div class="lbc"></div></div>' +
     '<script>(function(){var h=document.querySelector(".bhero h1"),t=document.getElementById("bactions");if(h&&t){var mv=function(){var n;while((n=h.nextElementSibling)&&!n.classList.contains("bhero-meta"))t.appendChild(n)};new MutationObserver(mv).observe(h.parentNode,{childList:true});mv()}' +
@@ -868,7 +890,7 @@ ${faqs.map(f => `<details><summary>${esc(f[0])}</summary><p>${esc(f[1])}</p></de
 </form></details>
 <script>document.querySelectorAll(".tipf").forEach(function(f){f.addEventListener("submit",function(e){e.preventDefault();var b=f.querySelector("button"),m=f.querySelector(".tipmsg");b.disabled=true;m.textContent="Sending...";fetch(f.action,{method:"POST",body:new FormData(f),headers:{Accept:"application/json"}}).then(function(r){if(r.ok){f.reset();m.textContent="Thank you! We read every tip."}else{m.textContent="Sorry, something went wrong. Please try again.";b.disabled=false}}).catch(function(){m.textContent="Sorry, something went wrong. Please try again.";b.disabled=false})})})</script>
 <h2>Beaches near ${esc(b.name)}</h2>
-<div class="grid">${more.map(x => `<a class="card" href="../${x.slug}/"><img src="${imgUrl(x, 500)}" alt="${esc(x.name)}" loading="lazy" width="500" height="333"/><div><h3>${esc(x.name)}</h3><small>${esc(x.loc)} &middot; ${stars(x.rating)}${nearD[x.id] != null ? ' &middot; ' + Math.round(nearD[x.id]) + ' km away' : ''}</small></div></a>`).join('')}</div>
+<div class="grid">${more.map(x => `<a class="card" href="../${x.slug}/"><img src="${imgUrl(x, 500)}" alt="${esc(x.name)}" loading="lazy" width="500" height="333"/><div><h3>${esc(x.name)}</h3><small>${esc(x.locd || x.loc)} &middot; ${stars(x.rating)}${nearD[x.id] != null ? ' &middot; ' + Math.round(nearD[x.id]) + ' km away' : ''}</small></div></a>`).join('')}</div>
 <p>Browse all <a href="../../country/${slug(b.country)}/">beaches in ${esc(b.country)}</a> or <a href="../../#beaches">compare every beach</a>.</p>
 <p>Water quality: check the official <a href="https://www.eea.europa.eu/themes/water/europes-seas-and-coasts/assessments/state-of-bathing-water" target="_blank" rel="noopener">EU bathing water report</a> and the <a href="https://www.blueflag.global/" target="_blank" rel="noopener">Blue Flag programme</a> for the current status of this beach, because classifications change every year. See our <a href="../../guide/blue-flag-vs-bathing-water-quality-how-to-check-a-beach/">guide to checking water quality</a>.</p><p style="margin-top:22px">Scores are editorial ratings from the ${NAME} team, based on public tourism and visitor sources; see <a href="../../guide/how-to-read-a-beach-rating-on-euroshores/">how to read a rating</a>. Last updated ${D.updated}.</p>`;
   write(rel + 'index.html', layout({ depth: 2, path: rel, title, desc, body: (() => { try { return redesign(b, body, more, nearD); } catch (e) { console.log('redesign failed', b.slug, e.message); return body; } })(), ogimg: image, ld, canon: CANON[b.id] ? 'beach/' + BY[CANON[b.id]].slug + '/' : '', noindex: THIN.has(b.slug) }));
@@ -1064,11 +1086,11 @@ CL.forEach(c => {
   let body = `<div class="crumbs"><a href="../../">${NAME}</a> &rsaquo; ${esc(c.name)}</div>
 <h1>Best Beaches in ${esc(c.name)}</h1>
 <p class="lead">${c.list.length} hand-picked ${c.list.length > 1 ? 'beaches' : 'beach'} in ${esc(c.name)}, ranked by our editors. Top pick: <a href="../../beach/${top.slug}/">${esc(top.name)}</a> (${stars(top.rating)}).</p>
-<div class="grid">${c.list.map(x => `<a class="card" href="../../beach/${x.slug}/"><img src="${imgUrl(x, 500)}" alt="${esc(x.name + ', ' + x.loc)}" loading="lazy" width="500" height="333"/><div><h3>${esc(x.name)}</h3><small>${esc(x.loc)} &middot; ${esc(x.tag)} &middot; ${stars(x.rating)}</small><p style="font-size:14px;margin-top:6px">Best ${esc(x.season)}</p></div></a>`).join('')}</div>
+<div class="grid">${c.list.map(x => `<a class="card" href="../../beach/${x.slug}/"><img src="${imgUrl(x, 500)}" alt="${esc(x.name + ', ' + x.loc)}" loading="lazy" width="500" height="333"/><div><h3>${esc(x.name)}</h3><small>${esc(x.locd || x.loc)} &middot; ${esc(x.tag)} &middot; ${stars(x.rating)}</small><p style="font-size:14px;margin-top:6px">Best ${esc(x.season)}</p></div></a>`).join('')}</div>
 <h2>Beach by beach in ${esc(c.name)}</h2>
 ${c.list.slice(0, 25).map(x => `<h3><a href="../../beach/${x.slug}/">${esc(x.name)}</a> <small>(${stars(x.rating)})</small></h3><p>${esc(x.desc)}</p><p><b>Best season:</b> ${esc(x.season)}. <b>Typical water temperature:</b> about ${esc(String(x.temp))} degrees C. <b>Access:</b> ${esc(x.access)}.</p><p><b>Facilities:</b> ${esc(x.fac)}. ${x.park ? '<b>Getting there and parking:</b> ' + esc(x.park) + '.' : ''}</p>`).join('\n')}${c.list.length > 25 ? '\n<h2>More beaches in ' + esc(c.name) + '</h2>\n<p>' + c.list.slice(25).map(x => '<a href="../../beach/' + x.slug + '/">' + esc(x.name) + '</a>').join(' &middot; ') + '</p>' : ''}
 <h2>Planning a beach trip to ${esc(c.name)}</h2>
-<p>${c.list.slice(0, 10).map(x => esc(x.name) + ' is best in ' + esc(x.season)).join('; ') + '.'} See the <a href="../../guide/${GUIDES[0].slug}/">${esc(GUIDES[0].ptitle)}</a> guide for timing and the <a href="../../guide/${GUIDES[1].slug}/">${esc(GUIDES[1].ptitle)}</a> guide for saving money.</p>
+<p>${seasonGroups(c.list.slice(0, 10))} See the <a href="../../guide/${GUIDES[0].slug}/">${esc(GUIDES[0].ptitle)}</a> guide for timing and the <a href="../../guide/${GUIDES[1].slug}/">${esc(GUIDES[1].ptitle)}</a> guide for saving money.</p>
 ${(function () { const ls = LISTS.defs.filter(d => d.country === c.name); return ls.length ? '<h2>Ranked lists for ' + esc(c.name) + '</h2>\n<p>' + ls.map(d => '<a href="../../best/' + d.slug + '/">' + esc(d.h1) + '</a>').join(' &middot; ') + '</p>' : ''; })()}
 ${regionBlock(c.list, '../../')}
 <p><a href="../../#beaches">Browse all European beaches &rarr;</a></p>`;
@@ -1117,7 +1139,7 @@ HUBS.forEach(h => {
   const body = '<div class="crumbs"><a href="../../">' + NAME + '</a> &rsaquo; ' + (countries.length === 1 ? '<a href="../../country/' + slug(countries[0]) + '/">' + esc(countries[0]) + '</a> &rsaquo; ' : '') + esc(capFirst(h.name)) + '</div>\n' +
     '<h1>Best Beaches in ' + esc(h.name) + '</h1>\n' +
     '<p class="lead">' + n + ' hand-picked beaches in ' + esc(h.name) + ', ranked by our editors. Top pick: ' + lk(top) + ' (' + stars(top.rating) + ').</p>\n' +
-    '<div class="grid">' + list.map(x => '<a class="card" href="../../beach/' + x.slug + '/"><img src="' + imgUrl(x, 500) + '" alt="' + esc(x.name + ', ' + x.loc) + '" loading="lazy" width="500" height="333"/><div><h3>' + esc(x.name) + '</h3><small>' + esc(x.loc) + ' &middot; ' + esc(x.tag) + ' &middot; ' + stars(x.rating) + '</small></div></a>').join('') + '</div>\n' +
+    '<div class="grid">' + list.map(x => '<a class="card" href="../../beach/' + x.slug + '/"><img src="' + imgUrl(x, 500) + '" alt="' + esc(x.name + ', ' + x.loc) + '" loading="lazy" width="500" height="333"/><div><h3>' + esc(x.name) + '</h3><small>' + esc(x.locd || x.loc) + ' &middot; ' + esc(x.tag) + ' &middot; ' + stars(x.rating) + '</small></div></a>').join('') + '</div>\n' +
     '<h2>About beaches in ' + esc(h.name) + '</h2>\n<p>' + esc(h.intro) + '</p>\n' +
     '<h2>When to go</h2>\n<p>' + esc(h.when) + '</p>\n' +
     '<h2>Getting around</h2>\n<p>' + esc(h.around) + '</p>\n' +
@@ -1305,7 +1327,7 @@ ${guideExtra(g)}<h2>More guides</h2>
 
 // ---- list pages (newest, hidden gems) + atom feed
 (function listPages() {
-  const card = x => '<a class="card" href="../beach/' + x.slug + '/"><img src="' + imgUrl(x, 500) + '" alt="' + esc(x.name) + '" loading="lazy" width="500" height="333"/><div><h3>' + esc(x.name) + '</h3><small>' + esc(x.loc) + ', ' + esc(x.country) + '</small></div></a>'
+  const card = x => '<a class="card" href="../beach/' + x.slug + '/"><img src="' + imgUrl(x, 500) + '" alt="' + esc(x.name) + '" loading="lazy" width="500" height="333"/><div><h3>' + esc(x.name) + '</h3><small>' + esc(x.locd || x.loc) + ', ' + esc(x.country) + '</small></div></a>'
   const defs = [
     { rel: 'new/', h: 'Newest beaches', title: 'Newest European Beaches Added to ' + NAME, desc: 'The latest beaches added to ' + NAME + ', with photos, access tips and practical info for each shore.', lead: 'The most recent additions to the guide, newest first. Every beach has access, parking and facilities info.', list: BU.slice(-36).reverse() },
     { rel: 'hidden-gems/', h: 'Hidden gem beaches', title: 'Hidden Gem Beaches in Europe | ' + NAME, desc: 'Quieter, less visited European beaches picked by the ' + NAME + ' team, with access tips and practical info.', lead: 'Quieter shores that are worth the extra effort. Check access and conditions before you go.', list: BU.filter(b => b.gem) }
@@ -1458,6 +1480,7 @@ console.log('generated', urls.length, 'urls');
   if (!h.includes('rel="icon"')) h = h.replace('</head>', '<link rel="icon" href="favicon.svg" type="image/svg+xml"/>\n<link rel="manifest" href="site.webmanifest"/>\n' + jsonld({ '@context': 'https://schema.org', '@type': 'Organization', name: NAME, url: SITE + '/', logo: SITE + '/favicon.svg' }) + '\n</head>');
   if (!h.includes('application/atom+xml')) h = h.replace('</head>', '<link rel="alternate" type="application/atom+xml" title="Newest beaches" href="feed.xml"/>\n</head>')
   h = h.replace('</main>', dir + '</main>');
+  { const avgR = BU.reduce((a, b) => a + b.rating, 0) / BU.length; h = h.replace(/(id="stBeaches">)[^<]*/, '$1' + BU.length).replace(/(id="stCountries">)[^<]*/, '$1' + CL.length).replace(/(id="stGuides">)[^<]*/, '$1' + GUIDES.length).replace(/(id="stRating">)[^<]*/, '$1' + avgR.toFixed(1) + '&#9733;'); }
   if (/[^\x00-\x7f]/.test(h)) throw new Error('non-ascii in index.html');
   fs.writeFileSync(INDEX, h);
 })();
