@@ -280,7 +280,7 @@ function cardTags(s) {
 function addCardTags(html) { return html.replace(/(<a class="card" href="[^"]*?)([a-z0-9-]+)(\/">[\s\S]*?)(<\/div><\/a>)/g, (m, a, s, mid, end) => a + s + mid + cardTags(s) + end); }
 
 function write(rel, content) {
-  content = addCardTags(eagerTop(listExtra(rel, content)));
+  content = addCardTags(eagerTop(addAff(rel, listExtra(rel, content))));
   const f = path.join(ROOT, rel);
   fs.mkdirSync(path.dirname(f), { recursive: true });
   const bad = content.match(/[^\x00-\x7f]/); if (bad) throw new Error('non-ascii in ' + rel);
@@ -732,6 +732,29 @@ function listExtra(rel, content) {
   content = content.replace('"@type":"FAQPage","mainEntity":[', m => m + q + ',');
   content = content.replace('<a href="#picked">How we picked</a>', '<a href="#fam-guide">Which coast</a> &middot; <a href="#fam-flags">Beach flags</a> &middot; <a href="#picked">How we picked</a>');
   return content;
+}
+
+// Booking box (partner links) on beach pages. Off until partner IDs are added: fill the IDs and set on: true.
+const AFF = { on: false, booking: '', gyg: '', cars: '' };
+function affBox(b) {
+  const town = String(b.loc || '').split(/,\s*/)[0] || b.name;
+  const links = [
+    ['Places to stay near ' + town, 'https://www.booking.com/searchresults.html?ss=' + encodeURIComponent(town + ', ' + b.country) + (AFF.booking ? '&aid=' + AFF.booking : '')],
+    ['Tours and boat trips around ' + b.name, 'https://www.getyourguide.com/s/?q=' + encodeURIComponent(town + ' ' + b.country) + (AFF.gyg ? '&partner_id=' + AFF.gyg : '')],
+    ['Compare car rental in ' + b.country, 'https://www.discovercars.com/' + (AFF.cars ? '?a_aid=' + AFF.cars : '')]
+  ];
+  return '<div class="affbox" style="border:1px solid #e3e9ef;background:#f6fafc;border-radius:12px;padding:14px 16px;margin:18px 0"><h2 style="margin-top:0">Plan your trip to ' + esc(b.name) + '</h2><ul style="margin:0;padding-left:18px">' +
+    links.map(l => '<li><a href="' + l[1].replace(/&/g, '&amp;') + '" rel="sponsored nofollow noopener" target="_blank">' + esc(l[0]) + '</a></li>').join('') +
+    '</ul><p style="font-size:13px;color:#6b7a8d;margin:8px 0 0">Partner links: if you book through them, EuroShores may earn a small commission at no extra cost to you. It never affects our ratings.</p></div>';
+}
+function addAff(rel, content) {
+  if (!AFF.on) return content;
+  const m = rel.match(/^beach\/([a-z0-9-]+)\/index\.html$/);
+  if (!m) return content;
+  const b = BU.find(x => x.slug === m[1]);
+  if (!b) return content;
+  const at = content.indexOf('<h2>Frequently asked questions');
+  return at < 0 ? content : content.slice(0, at) + affBox(b) + content.slice(at);
 }
 
 const LISTS = require('./lists.js')({ B: BU, CL, slug, esc, imgUrl, stars, SITE, NAME, D, seasonMonths, MONTHS, layout, write, HUBS, hubOf, INFO });
