@@ -1223,6 +1223,7 @@ HUBS.forEach(h => {
     '<h2>About beaches in ' + esc(h.name) + '</h2>\n<p>' + esc(h.intro) + '</p>\n' +
     '<h2>When to go</h2>\n<p>' + esc(h.when) + '</p>\n' +
     '<h2>Getting around</h2>\n<p>' + esc(h.around) + '</p>\n' +
+    ((gl) => gl.length ? '<h2>Guides for ' + esc(h.name) + '</h2>\n<ul class="links">' + gl.map(x => '<li><a href="../../guide/' + x.slug + '/">' + esc(x.ptitle) + '</a></li>').join('') + '</ul>\n' : '')(GUIDES.filter(x => h.re.test(x.ptitle))) +
     (fam.length ? '<h2>Easiest beaches to reach</h2>\n<p>' + fam.map(lk).join(', ') + '.</p>\n' : '') +
     (gems.length ? '<h2>Quieter hidden gems</h2>\n<p>' + gems.map(lk).join(', ') + '.</p>\n' : '') +
     '<h2>All beaches at a glance</h2>\n<ul>' + list.map(x => '<li>' + lk(x) + ': best ' + esc(x.season) + ', water about ' + x.temp + ' degrees C, access ' + esc(x.access).toLowerCase() + '.</li>').join('') + '</ul>\n' +
