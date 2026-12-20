@@ -128,9 +128,9 @@ module.exports = function (c) {
     }).join('');
     var easy = L.filter(function (b) { return b.access === 'Easy'; });
     var faqs = [
-      ['Which are the top-rated ' + d.crit + '?', 'Our top three are ' + L.slice(0, 3).map(function (b) { return b.name + ' (' + b.rating.toFixed(1) + ' out of 5)'; }).join(', ') + '. Scores are editorial ratings from the ' + NAME + ' team.'],
+      ['Which are the top-rated ' + d.crit + '?', 'Our top three are ' + L.slice(0, 3).map(function (b) { return b.name + ' (' + b.rating.toFixed(1) + ' out of 5)'; }).join(', ') + '. Scores are editorial ratings by the ' + NAME + ' editor.'],
       ['When is the best time to visit these beaches?', 'Most are at their best from ' + rng + '. Water temperatures average about ' + tmp + ' degrees C in season. Each beach page lists its exact season.'],
-      easy.length ? ['Which of these beaches are easiest to reach?', easy.slice(0, 5).map(function (b) { return b.name; }).join(', ') + (easy.length > 5 ? ' and ' + (easy.length - 5) + ' more' : '') + ' have easy access. The others need a walk, stairs or a rougher road, so check the access note on each page.'] : ['Do these beaches need a long walk?', 'Most need some walking, stairs or a rough road, so wear proper shoes and check the access note on each beach page.']
+      easy.length ? ['Which of these beaches are easiest to reach?', easy.slice(0, 5).map(function (b) { return b.name; }).join(', ') + (easy.length > 5 ? ' and ' + (easy.length - 5) + ' more' : '') + ' have easy access.' + (easy.length < L.length ? ' The others need a walk, stairs or a rougher road, so check the access note on each page.' : ' Check each beach page for parking, paths and facilities.')] : ['Do these beaches need a long walk?', 'Most need some walking, stairs or a rough road, so wear proper shoes and check the access note on each beach page.']
     ];
     var rel2 = related(d);
     var ld = [
