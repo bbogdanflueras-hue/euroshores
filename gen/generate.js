@@ -500,12 +500,21 @@ const NUDE_M = { 'adabojana': "Mandatory. Naturist area on the Ada Bojana island
 const NUDE_O = new Set('superparadise sougia glykanera plakias agiospavlos agiagalini kommos hersonissos elia agiossostis plaka agiaanna agiaannaamorgos agprokopios mikroalyko vlychada katergo vatera kathisma falassarna banana myrtiotissa sistiana portonovo sirolo vignanotica guaceto vendicari piscinas portoferro maripintau meco barril fonte comporta ursa pessegueiro bordeira beliche prainha fuseta meiapraia zavial cabopino zrce zlatnirat nugal sunj lokrum valdanos maspalomas ingles cofete papagayo illetes sesilletes estrenc torta mesquida calamatzoc enporter sonbou macarella macarelleta monsul muertos bolonia torimbia vega gulpiyuri ballota xago silencio barayo capodifeno tahiti espiguette pampelonne brouis piemanson hossegor irakli'.split(' '));
 function nudismFor(b) { if (b.cc === 'TR') return 'Forbidden. Public nudity is not allowed on Turkish beaches, so keep swimwear on.'; if (b.cc === 'CY') return 'Forbidden. Public nudity is not allowed on Cyprus beaches, so keep swimwear on.'; if (NUDE_M[b.id]) return NUDE_M[b.id]; if (NUDE_O.has(b.id)) return 'Optional. Naturists use this beach or a part of it, so clothing is not required there. Check local signs and be discreet.'; if (b.cc === 'MT') return 'Forbidden. Public nudity is illegal in Malta.'; if (b.cc === 'AL') return 'Forbidden. Nudism is not legal on public beaches in Albania.'; return 'Forbidden. Clothing is expected; no naturist area is recorded for this beach in our sources.'; }
 
+function confTag(k, s) {
+  if (k === 'shoes' || k === 'nudism' || !s) return '';
+  const st = ' style="font-size:.72em;padding:1px 7px;border-radius:9px;white-space:nowrap;margin-left:6px;';
+  if (/unconfirmed|not found|not checked|unclear|unknown|could not confirm|not verified|uncertain/i.test(s)) return '<span' + st + 'background:#fdecea;color:#8a2a1c">Unconfirmed</span>';
+  if (/reported|review|listing|one comment|visitors say|reportedly|according to|some say|tripadvisor|forum/i.test(s)) return '<span' + st + 'background:#fff4dc;color:#7a5200">Visitor reports</span>';
+  if (/official|municipal|council|park authority|town hall|decree|ministry|tourism board|prefecture|by law/i.test(s)) return '<span' + st + 'background:#e3f4ea;color:#1d6b3c">Official source</span>';
+  return '';
+}
+
 function infoBox(b) {
   const base = INFO[b.slug] || {};
   const i = Object.assign({}, base, { shoes: shoesFor(b, base), nudism: nudismFor(b) });
   const generic = base.food === 'Cafes, bars or restaurants are close by.';
   const rows = INFO_ROWS.filter(r => i[r[0]] && !/not confirmed/i.test(i[r[0]]) && (!generic || r[0] === 'shoes' || r[0] === 'nudism')); if (!rows.length) return '';
-  return '<h2>Practical info for ' + esc(b.name) + '</h2>\n<table class="info">' + rows.map(r => '<tr><th>' + r[1] + '</th><td>' + esc(i[r[0]]) + '</td></tr>').join('') + '</table>\n<p class="credit">Last verified: October 2026. Compiled from official tourism pages, visitor guides and recent reports. Prices, fees and rules change by season, so confirm locally before you go. Details are compiled from public sources and may be out of date, so local rules and signs always take priority. EuroShores accepts no liability for errors.</p>';
+  return '<h2>Practical info for ' + esc(b.name) + '</h2>\n<table class="info">' + rows.map(r => '<tr><th>' + r[1] + '</th><td>' + esc(i[r[0]]) + confTag(r[0], i[r[0]]) + '</td></tr>').join('') + '</table>\n<p class="credit">Labels: <b>Official source</b> means the detail comes from a municipal, park or tourism-board page; <b>Visitor reports</b> means it comes from recent reviews or listings; <b>Unconfirmed</b> means we could not confirm it. Last verified: October 2026. Compiled from official tourism pages, visitor guides and recent reports. Prices, fees and rules change by season, so confirm locally before you go. Details are compiled from public sources and may be out of date, so local rules and signs always take priority. EuroShores accepts no liability for errors.</p>';
 }
 
 // ---- regional hubs (definitions)
