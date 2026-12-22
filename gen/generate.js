@@ -509,6 +509,26 @@ function confTag(k, s) {
   return '';
 }
 
+function famAnswer(b) {
+  const inf = INFO[b.slug] || {};
+  const txt = [b.desc, b.tag, b.tip, b.fac, inf.note, inf.access].filter(Boolean).join(' ');
+  const rough = /strong current|rip current|riptide|big waves|\bsurf\b|surfers|\brough\b|undertow|exposed to|dangerous|\bswell\b/i.test(txt);
+  const calm = !rough && /shallow|calm|sheltered|gentle|lagoon|no waves/i.test(txt);
+  const lg = String(inf.lifeguard || '');
+  const shade = /no shade|no natural shade|little shade/i.test(txt + ' ' + (inf.sunbeds || '')) ? 'none' : (/pine|shade|trees|tamarisk|juniper|olive/i.test(txt) ? 'some' : '');
+  const sandy = b.type === 'sandy' || b.type === 'pink';
+  const out = [];
+  out.push(b.access === 'Easy' ? (sandy ? 'Access is rated easy and the beach is sandy.' : 'Access is rated easy, but the shore is ' + (b.type === 'pebble' ? 'pebble' : 'rocky') + ', so water shoes help small feet.') : 'Access is rated ' + b.access.toLowerCase() + ', so check that the walk suits young children.');
+  if (calm) out.push('Our sources describe the water as shallow or calm, which suits young swimmers.');
+  if (rough) out.push('Our sources mention waves or currents here, so keep small children in the shallows and swim only when the flag allows.');
+  if (/^\s*(yes|seasonal|in season|lifeguards?)/i.test(lg) || /on duty|in summer|in season/i.test(lg)) out.push('Lifeguards are reported in season.');
+  else if (/^\s*(no|none)/i.test(lg)) out.push('There is no lifeguard, so stay close to children in the water.');
+  if (shade === 'some') out.push('There is some natural shade from trees.');
+  else if (shade === 'none') out.push('There is no natural shade, so bring an umbrella.');
+  out.push('Check conditions on the day and keep children in sight near the water.');
+  return out.join(' ');
+}
+
 function infoBox(b) {
   const base = INFO[b.slug] || {};
   const i = Object.assign({}, base, { shoes: shoesFor(b, base), nudism: nudismFor(b) });
@@ -910,7 +930,7 @@ B.forEach(b => {
   const faqs = [
     ['When is the best time to visit ' + b.name + '?', b.name + ' is best visited ' + month(b) + '. ' + (sstSentence(b) || (b.yr ? 'The sea stays between about 18 and 23 \u00b0C through the year. ' : 'The sea is typically around ' + b.temp + ' \u00b0C in season. ')) + b.tip],
     ['How do I get to ' + b.name + '?', 'Access is rated ' + b.access.toLowerCase() + '.' + (b.park ? ' ' + b.park + '.' : ' Use the map link on this page for directions.')],
-    ['Is ' + b.name + ' good for children?', b.access === 'Easy' && (b.type === 'sandy' || b.type === 'pink') ? 'Access is rated easy and the beach is sandy, which usually suits families. Check water and weather conditions on the day and keep children in sight near the water.' : 'Access is rated ' + b.access.toLowerCase() + ', so check that it suits young children before you go. Our family guide lists easier options.']
+    ['Is ' + b.name + ' good for children?', famAnswer(b)]
   ];
   const inf = INFO[b.slug]; const nodot = s => String(s).replace(/[.\s]+$/, '');
   if (inf && (inf.parking || inf.camper)) faqs.push(['Is there parking at ' + b.name + '?', [inf.parking, inf.camper && ('Campers and motorhomes: ' + inf.camper)].filter(Boolean).map(nodot).join('. ') + '. Fees and rules change, so confirm locally.']);
