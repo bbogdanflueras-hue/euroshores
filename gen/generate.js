@@ -513,7 +513,7 @@ function famAnswer(b) {
   const pos = txt.replace(/\b(no|without|few|free of|protected from|sheltered from|not)\s+(\w+\s+){0,2}(waves|currents|swell|surf|undertow)\b/gi, ' ');
   const rough = /\bwaves\b|\bcurrents\b|(strong|rip|dangerous) current|riptide|\bsurf\b|\bsurfers\b|\bsurfing\b|rough (sea|water)|undertow|\bswell\b/i.test(pos);
   const hazard = rough || /dangerous|\brough\b|exposed|\bwindy\b|strong wind|deepens|deep water|gets deep|drops off|shelves|steep|not (very |always |so )?(calm|shallow|sheltered)|not suitable|not ideal/i.test(txt);
-  const calm = !hazard && /shallow|\bcalm\b|sheltered/i.test(txt);
+  const calm = !hazard && /shallow|sheltered|\bcalm\b(?!.?(days?|weather|conditions|mornings?|seas?|sea days)\b)/i.test(txt);
   const lg = String(inf.lifeguard || '');
   const shade = /no shade|no natural shade|little shade/i.test(txt + ' ' + (inf.sunbeds || '')) ? 'none' : (/(natural|some|tree|pine) shade|shade (from|of|under) |shaded by|shady/i.test(txt) ? 'some' : '');
   const sandy = b.type === 'sandy' || b.type === 'pink';
