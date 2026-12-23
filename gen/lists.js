@@ -7,6 +7,9 @@ module.exports = function (c) {
   var aj = function (o) { return JSON.stringify(o).replace(/</g, '\\u003c').replace(/[\u0080-\uffff]/g, function (ch) { return '\\u' + ('0000' + ch.charCodeAt(0).toString(16)).slice(-4); }); };
   var TL = { sandy: 'Sandy Beaches', pebble: 'Pebble Beaches', rocky: 'Rocky Coves' };
   var TLOW = { sandy: 'sandy beaches', pebble: 'pebble beaches', rocky: 'rocky coves' };
+  // Monthly sea temperature per beach (NOAA climatology), so month lists show that month and not the summer figure
+  var SST = {}; try { SST = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'sst.json'), 'utf8')); } catch (e) { /* no sea temperatures */ }
+  function seaIn(b, m) { var s = SST[b.slug]; return s && s.length === 12 ? Math.round(s[m]) : null; }
   var defs = [], by = {}, seen = {}, memb = {};
 
   function top(arr, n) { return arr.slice().sort(function (a, b) { return b.rating - a.rating || a.name.localeCompare(b.name); }).slice(0, n); }
@@ -17,7 +20,7 @@ module.exports = function (c) {
     var list = top(arr, o.n || 40);
     var key = list.map(function (b) { return b.id; }).sort().join(',') + '|' + (o.country || '');
     if (seen[key]) return; seen[key] = 1;
-    var d = { slug: id, cat: cat, h1: h1, crit: crit, list: list, total: arr.length, country: o.country || '', how: o.how || '' };
+    var d = { slug: id, cat: cat, h1: h1, crit: crit, list: list, all: arr, total: arr.length, country: o.country || '', how: o.how || '' };
     defs.push(d); by[id] = d;
     list.forEach(function (b) { (memb[b.id] = memb[b.id] || []).push(d); });
   }
@@ -120,11 +123,23 @@ module.exports = function (c) {
     var rng = monthStats(L), tmp = avg(L, 'temp');
     var lead1 = 'We rank the ' + (d.total > n ? 'top ' + n + ' of ' + d.total : String(n)) + ' ' + d.crit + '. ' + t1.name + ' (' + t1.country + ') comes first with ' + stars(t1.rating) + ', followed by ' + names(L.slice(1), 2) + '.';
     var lead2 = 'Across these beaches the sea averages about ' + tmp + ' degrees C in season (' + Math.min.apply(null, L.map(function (b) { return b.temp; })) + ' to ' + Math.max.apply(null, L.map(function (b) { return b.temp; })) + ' degrees C depending on the beach), and most of these beaches are at their best from ' + rng + '. ' + easyN + ' of the ' + n + ' have easy access' + (gemN ? ', and ' + gemN + ' are hidden gems' : '') + '.';
+    var mi = -1; if (d.cat === 'month') { MONTHS.forEach(function (m, k) { if (d.slug.slice(-(m.length + 1)) === '-' + m.toLowerCase()) mi = k; }); }
+    var withSea = mi < 0 ? [] : L.filter(function (b) { return seaIn(b, mi) !== null; });
+    var isM = withSea.length >= 0.8 * n && withSea.length > 0, mn = isM ? MONTHS[mi] : '', warm = [], mAvg = 0, seaSec = '';
+    if (isM) {
+      var byT = withSea.slice().sort(function (x, y) { return seaIn(y, mi) - seaIn(x, mi); }), hiB = byT[0], loB = byT[byT.length - 1];
+      mAvg = Math.round(withSea.reduce(function (s, b) { return s + seaIn(b, mi); }, 0) / withSea.length);
+      lead2 = 'In ' + mn + ' the sea averages about ' + mAvg + ' degrees C across these beaches, from ' + seaIn(loB, mi) + ' degrees C at ' + loB.name + ' to ' + seaIn(hiB, mi) + ' degrees C at ' + hiB.name + '. ' + easyN + ' of the ' + n + ' have easy access' + (gemN ? ', and ' + gemN + ' are hidden gems' : '') + '.';
+      desc = (d.h1 + ': ranked picks with the average sea temperature in ' + mn + ' (' + seaIn(loB, mi) + ' to ' + seaIn(hiB, mi) + ' C), plus the beaches with the warmest sea.').slice(0, 158);
+      var cc = {}, capN = d.country ? 99 : 3;
+      warm = d.all.filter(function (b) { return seaIn(b, mi) !== null; }).sort(function (x, y) { return seaIn(y, mi) - seaIn(x, mi) || y.rating - x.rating; }).filter(function (b) { cc[b.country] = (cc[b.country] || 0) + 1; return cc[b.country] <= capN; }).slice(0, 10);
+      seaSec = d.all.length < 8 ? '' : '<h2 id="warmest">Warmest sea in ' + mn + '</h2>\n<p>These beaches from our list have the highest average sea temperature in ' + mn + (d.country ? '' : ', with no more than three per country') + '. Under about 20 &deg;C most people find the water cold for a long swim.</p>\n<ol>' + warm.map(function (b) { return '<li><a href="../../beach/' + b.slug + '/">' + esc(b.name) + '</a>, ' + esc(b.country) + ': ' + seaIn(b, mi) + ' &deg;C</li>'; }).join('') + '</ol>\n<p class="credit">Average sea surface temperature for 1991&ndash;2020 at the nearest offshore point, from NOAA OISST v2.1. Shallow bays can be warmer, and each year differs.</p>\n';
+    }
     var cards = L.map(function (b, i) {
-      return '<a class="card" href="../../beach/' + b.slug + '/"><img src="' + imgUrl(b, 500) + '" alt="' + esc(b.name + ', ' + b.loc) + '" loading="lazy" width="500" height="333"/><div><h3><span class="rank">' + (i + 1) + '</span>' + esc(b.name) + '</h3><small>' + esc(b.locd || b.loc) + ' &middot; ' + stars(b.rating) + ' &middot; ' + esc(b.access) + ' access &middot; about ' + b.temp + ' &deg;C</small><p style="font-size:14px;margin-top:6px">' + esc(first(b.desc)) + '</p></div></a>';
+      return '<a class="card" href="../../beach/' + b.slug + '/"><img src="' + imgUrl(b, 500) + '" alt="' + esc(b.name + ', ' + b.loc) + '" loading="lazy" width="500" height="333"/><div><h3><span class="rank">' + (i + 1) + '</span>' + esc(b.name) + '</h3><small>' + esc(b.locd || b.loc) + ' &middot; ' + stars(b.rating) + ' &middot; ' + esc(b.access) + ' access &middot; ' + (isM ? (seaIn(b, mi) !== null ? 'sea about ' + seaIn(b, mi) + ' &deg;C in ' + mn : '') : 'about ' + b.temp + ' &deg;C in summer') + '</small><p style="font-size:14px;margin-top:6px">' + esc(first(b.desc)) + '</p></div></a>';
     }).join('');
     var rows = L.map(function (b, i) {
-      return '<tr><td>' + (i + 1) + '</td><td><a href="../../beach/' + b.slug + '/">' + esc(b.name) + '</a></td><td>' + esc(b.country) + '</td><td>' + b.rating.toFixed(1) + '</td><td>' + b.temp + ' &deg;C</td><td>' + esc(b.season) + '</td><td>' + esc(b.access) + '</td></tr>';
+      return '<tr><td>' + (i + 1) + '</td><td><a href="../../beach/' + b.slug + '/">' + esc(b.name) + '</a></td><td>' + esc(b.country) + '</td><td>' + b.rating.toFixed(1) + '</td><td>' + (isM ? (seaIn(b, mi) !== null ? seaIn(b, mi) + ' &deg;C' : '&ndash;') : b.temp + ' &deg;C') + '</td><td>' + esc(b.season) + '</td><td>' + esc(b.access) + '</td></tr>';
     }).join('');
     var easy = L.filter(function (b) { return b.access === 'Easy'; });
     var faqs = [
@@ -132,6 +147,7 @@ module.exports = function (c) {
       ['When is the best time to visit these beaches?', 'Most are at their best from ' + rng + '. Water temperatures average about ' + tmp + ' degrees C in season. Each beach page lists its exact season.'],
       easy.length ? ['Which of these beaches are easiest to reach?', easy.slice(0, 5).map(function (b) { return b.name; }).join(', ') + (easy.length > 5 ? ' and ' + (easy.length - 5) + ' more' : '') + ' have easy access.' + (easy.length < L.length ? ' The others need a walk, stairs or a rougher road, so check the access note on each page.' : ' Check each beach page for parking, paths and facilities.')] : ['Do these beaches need a long walk?', 'Most need some walking, stairs or a rough road, so wear proper shoes and check the access note on each beach page.']
     ];
+    if (isM) faqs[1] = ['How warm is the sea in ' + mn + ' at these beaches?', 'On average about ' + mAvg + ' degrees C in ' + mn + '. The warmest on our list are ' + warm.slice(0, 3).map(function (b) { return b.name + ' in ' + b.country + ' (' + seaIn(b, mi) + ' degrees C)'; }).join(', ') + '. These are long-term averages, so any year can be warmer or cooler.'];
     var rel2 = related(d);
     var ld = [
       { '@context': 'https://schema.org', '@type': 'ItemList', name: d.h1, itemListElement: L.map(function (b, i) { return { '@type': 'ListItem', position: i + 1, url: SITE + '/beach/' + b.slug + '/', name: b.name }; }) },
@@ -140,8 +156,8 @@ module.exports = function (c) {
     ];
     var ctry = d.country ? CL.filter(function (x) { return x.name === d.country; })[0] : null;
     var body = CSSX + '<div class="crumbs"><a href="../../">' + NAME + '</a> &rsaquo; <a href="../">Best of</a> &rsaquo; ' + esc(d.h1) + '</div>\n<h1>' + esc(d.h1) + '</h1>\n<p class="lead">' + esc(lead1) + '</p>\n<p>' + esc(lead2) + '</p>\n<p class="noprint"><a href="' + pinUrl(d, t1) + '" target="_blank" rel="noopener" style="display:inline-block;background:#e60023;color:#fff;padding:8px 18px;border-radius:999px;font-weight:600;text-decoration:none">Save on Pinterest</a></p>\n' +
-      '<nav class="toc" aria-label="On this page"><strong>On this page:</strong> <a href="#compare">Quick comparison</a> &middot; <a href="#ranked">Full ranking</a> &middot; <a href="#picked">How we picked</a> &middot; <a href="#faq">FAQ</a> &middot; <a href="#more">More lists</a></nav>\n<h2 id="compare">Quick comparison</h2>\n<div class="cmpw"><table class="cmp"><tr><th>#</th><th>Beach</th><th>Country</th><th>Score</th><th>Water</th><th>Best season</th><th>Access</th></tr>' + rows + '</table></div>\n' +
-      '<h2 id="ranked">The full ranking</h2>\n<div class="grid">' + cards + '</div>\n' +
+      '<nav class="toc" aria-label="On this page"><strong>On this page:</strong> <a href="#compare">Quick comparison</a> &middot; ' + (seaSec ? '<a href="#warmest">Warmest sea</a> &middot; ' : '') + '<a href="#ranked">Full ranking</a> &middot; <a href="#picked">How we picked</a> &middot; <a href="#faq">FAQ</a> &middot; <a href="#more">More lists</a></nav>\n<h2 id="compare">Quick comparison</h2>\n<div class="cmpw"><table class="cmp"><tr><th>#</th><th>Beach</th><th>Country</th><th>Score</th><th>' + (isM ? 'Sea in ' + mn : 'Summer sea') + '</th><th>Best season</th><th>Access</th></tr>' + rows + '</table></div>\n' +
+      seaSec + '<h2 id="ranked">The full ranking</h2>\n<div class="grid">' + cards + '</div>\n' +
       '<h2 id="picked">How we picked these beaches</h2>\n<p>' + esc(d.how) + ' See <a href="../../about/">how we rate beaches</a> for the full method.</p>\n' +
       '<h2 id="faq">Frequently asked questions</h2>\n' + faqs.map(function (f) { return '<details><summary>' + esc(f[0]) + '</summary><p>' + esc(f[1]) + '</p></details>'; }).join('\n') + '\n' +
       '<h2 id="more">More lists</h2>\n<ul class="links">' + rel2.map(function (x) { return '<li><a href="../' + x.slug + '/">' + esc(x.h1) + '</a></li>'; }).join('') + '</ul>\n' +
