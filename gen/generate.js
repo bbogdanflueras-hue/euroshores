@@ -1281,6 +1281,15 @@ HUBS.forEach(h => {
 }
 
 // ---- guide pages
+// Clearer on-page headings for older guides (the address still comes from the original title)
+const GUIDE_H1 = {
+  "best-snorkelling-and-diving-spots": "Best Snorkelling in Europe: 14 Spots Compared",
+  "budget-beach-holidays-in-europe": "Cheapest Beach Destinations in Europe for 2027",
+  "best-family-friendly-beaches": "Best Family-Friendly Beaches in Europe",
+  "top-beaches-for-water-sports": "Best Beaches in Europe for Water Sports",
+  "most-romantic-beach-getaways": "Most Romantic Beaches in Europe",
+  "best-time-to-visit-each-country": "Best Time to Visit Beaches in Europe, Country by Country"
+};
 // Data-driven extras appended to each guide: ranked lists that match the guide and top picks from our data.
 function guideExtra(g) {
   const S = g.slug, defs = LISTS.defs;
@@ -1320,7 +1329,7 @@ GUIDES.forEach(g => {
   });
   const body = `<div class="crumbs"><a href="../../">${NAME}</a> &rsaquo; Guides &rsaquo; ${esc(g.ptitle)}</div>
 <div style="color:${g.color};font-weight:600;text-transform:uppercase;font-size:13px;letter-spacing:.08em">${esc(g.cat)}</div>
-<h1>${esc(g.ptitle)}</h1>
+<h1>${esc(GUIDE_H1[g.slug] || g.ptitle)}</h1>
 <p class="credit">${Math.max(1, Math.round(plain(g.html).split(/\s+/).length / 200))} min read &middot; Last updated ${D.updated}</p>
 <style>.guide-text table{display:block;overflow-x:auto;border-collapse:collapse;margin:14px 0;font-size:15px}.guide-text th,.guide-text td{padding:8px 12px;border-bottom:1px solid #e2dccd;text-align:left;vertical-align:top}.guide-text th{color:#0f4a63;border-bottom:2px solid #0f4a63}</style>
 <div class="guide-text">${asc(html)}</div>
