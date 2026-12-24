@@ -1,0 +1,59 @@
+name: Source link check (manual, read-only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Open every source link once and list the ones that fail
+        run: |
+          node <<'EOF'
+          const fs = require('fs'), path = require('path');
+          const skip = /openstreetmap\.org|commons\.wikimedia\.org|pinterest\.com|skylinewebcams\.com|euroshores\.com|w3\.org|schema\.org/;
+          const links = {};
+          const walk = d => fs.readdirSync(d, { withFileTypes: true }).forEach(e => {
+            if (e.name.startsWith('.') || e.name === 'node_modules') return;
+            const p = path.join(d, e.name);
+            if (e.isDirectory()) return walk(p);
+            if (!e.name.endsWith('.html')) return;
+            for (const m of fs.readFileSync(p, 'utf8').matchAll(/<a [^>]*href="(https?:[^"]+)"/g)) {
+              const u = m[1].replace(/&amp;/g, '&');
+              if (!skip.test(u)) (links[u] = links[u] || new Set()).add(path.dirname(p));
+            }
+          });
+          walk('.');
+          const q = Object.keys(links), bad = [];
+          console.log('Links to check:', q.length);
+          const one = async u => {
+            for (let t = 0; t < 2; t++) {
+              try {
+                const r = await fetch(u, { redirect: 'follow', signal: AbortSignal.timeout(20000), headers: { 'User-Agent': 'Mozilla/5.0 (EuroShores link check)', 'Accept': 'text/html,*/*', 'Accept-Language': 'en' } });
+                if (r.status < 500 || t) return [r.status, r.url];
+              } catch (e) { if (t) return [0, (e.cause && e.cause.code) || e.name]; }
+              await new Promise(r => setTimeout(r, 4000));
+            }
+          };
+          (async () => {
+            await Promise.all(Array.from({ length: 6 }, async () => {
+              while (q.length) {
+                const u = q.shift(), [s, x] = await one(u);
+                let home = false; try { home = new URL(u).pathname.length > 4 && new URL(x).pathname.length < 5; } catch (e) {}
+                if (s < 200 || s >= 400 || home) bad.push(s + (home ? ' HOME ' : ' ') + u + ' <- ' + [...links[u]].slice(0, 3).join(', ') + (s ? '' : ' ' + x));
+              }
+            }));
+            const out = bad.sort().join('\n') || 'none';
+            console.log('PROBLEMS ' + bad.length + '\n' + out);
+            fs.writeFileSync('report.txt', out);
+          })();
+          EOF
+          { echo '```'; cat report.txt; echo; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
