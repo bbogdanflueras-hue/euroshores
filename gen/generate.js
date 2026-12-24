@@ -1356,16 +1356,16 @@ ${guideExtra(g)}<h2>More guides</h2>
 <h2 id="founder">Who is behind EuroShores</h2>
 <p>EuroShores is a personal project by <strong>Bogdan Flueras</strong>, a summer enthusiast who plans the whole year around the next trip to the sea. Like many people, I used to spend evenings jumping between forums, maps, old blog posts and booking sites just to answer a few simple questions: is the water calm, can I park, will it be packed in August, and is it worth the drive?</p>
 <p>The answers were always scattered, often out of date and rarely in one place. So I started collecting them for myself, beach by beach, in a spreadsheet. That spreadsheet grew into this site: one place where you can compare European beaches side by side and quickly decide which one suits your trip, whether you travel with small children, want a quiet cove or simply the warmest water in September.</p>
-<p>EuroShores is independent and free to use. There are no paid placements. Every page is written and checked by me from official tourism sources, local authorities, satellite sea-temperature data and recent visitor reports, and updated when rules or prices change. If you know a beach better than I do, or spot something that has changed, please <a href="../contact/">write to me</a> or leave a tip on the beach page. Reader corrections make the guide better for everyone.</p>
+<p>EuroShores is independent and free to use. There are no paid placements. The pages are compiled from official tourism sources, local authorities, satellite sea-temperature data and recent visitor reports, and updated when rules or prices change. If you know a beach better than I do, or spot something that has changed, please <a href="../contact/">write to me</a> or leave a tip on the beach page. Reader corrections make the guide better for everyone.</p>
 <p><em>Bogdan Flueras, founder and editor</em></p>
 <h2>How we choose beaches</h2>
 <p>We include beaches that are worth planning a trip around, from famous bays to quieter coves we flag as hidden gems. Each one is chosen for its setting, the quality of the water and sand, and how practical it is for a visitor to reach and enjoy. We aim for a spread of beach types (sandy, pebble, rocky and pink-sand) and of countries, rather than a ranking of the most visited places.</p>
 <h2>How ratings work</h2>
-<p>Scores out of 5 are my editorial opinions as editor of ${NAME}, not measurements or visitor averages. They reflect the overall experience of a beach in its usual season. A high score does not mean a beach is easy or uncrowded: check the access rating and local tip on each page.</p>
+<p>Scores out of 5 are my editorial opinions as editor of ${NAME}, not measurements or visitor averages. They reflect the overall experience of a beach in its usual season. A high score does not mean a beach is easy or uncrowded: check the access rating and local tip on each page. The <a href="../stats/">beach statistics page</a> shows how scores, beach types and sea temperatures compare by country.</p>
 <h2>Where the details come from</h2>
 <p>Facts such as seasons, water temperatures, facilities and access are compiled from public sources and are approximate. Access rules change, especially at protected or very popular beaches (some require booking, limit numbers or close for conservation). Where we have checked a rule against recent sources we say so on the beach page, but you should always confirm with the local municipality or official site before you travel.</p>
 <h2 id="editorial">Editorial policy and corrections</h2>
-<p>Every beach page is written and checked by me, the editor, from public sources: official tourism boards, municipal pages, local press and visitor reports. We have no paid placements and no sponsored rankings; any affiliate link would be labelled. Each page shows the date its practical details were last verified. Conditions such as parking rules, sunbed prices and access can change, so check locally before you travel. Disclaimer: information on this site, including nudism status and water shoe advice, comes from public sources and may be incomplete or out of date. It is a guide only and not legal advice, and local rules and signs always take priority. EuroShores accepts no liability for errors or for decisions made from this information. If you spot an error, use the reader-tip box on the beach page or <a href="../suggest-a-beach/">send us a note</a> and we will review and correct it, normally within a few days.</p>
+<p>Beach pages are compiled from public sources: official tourism boards, municipal pages, local press and visitor reports. We have no paid placements and no sponsored rankings; any affiliate link would be labelled. Each page shows the date its practical details were last verified. Conditions such as parking rules, sunbed prices and access can change, so check locally before you travel. Disclaimer: information on this site, including nudism status and water shoe advice, comes from public sources and may be incomplete or out of date. It is a guide only and not legal advice, and local rules and signs always take priority. EuroShores accepts no liability for errors or for decisions made from this information. If you spot an error, use the reader-tip box on the beach page or <a href="../suggest-a-beach/">send us a note</a> and we will review and correct it, normally within a few days.</p>
 <h2>Photos</h2>
 <p>Photos come from <a href="https://commons.wikimedia.org/" rel="noopener">Wikimedia Commons</a> and are credited to their authors with their licences on each beach page.</p>
 <h2>Explore</h2>
@@ -1479,12 +1479,12 @@ ${guideExtra(g)}<h2>More guides</h2>
 // ---- stats hub (computed from the beach data; no new claims)
 ;(function statsPage() {
   const rel = 'stats/';
-  const n = B.length;
+  const n = BU.length;
   const avg = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0;
   const f1 = x => x.toFixed(1), f2 = x => x.toFixed(2);
   const pct = (a, t) => Math.round(100 * a / t) + '%';
   const rows = CL.map(c => {
-    const l = c.list, k = l.length;
+    const l = c.list.filter(x => !CANON[x.id]), k = l.length;
     return { c, k, rating: avg(l.map(x => x.rating)), temp: avg(l.map(x => x.temp)),
       sandy: l.filter(x => x.type === 'sandy' || x.type === 'pink').length,
       pebble: l.filter(x => x.type === 'pebble').length, rocky: l.filter(x => x.type === 'rocky').length,
@@ -1496,22 +1496,22 @@ ${guideExtra(g)}<h2>More guides</h2>
   const tbl = (head, body) => '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;background:#fff;border:1px solid #e8ecf0;font-size:15px"><thead>' + th(head) + '</thead><tbody>' + body.join('') + '</tbody></table></div><style>td,th{padding:8px 10px;border-bottom:1px solid #eef1f4;text-align:left}th{background:#f3f7fa;font-size:13px}</style>';
   const clink = c => '<a href="../country/' + c.slug + '/">' + esc(c.name) + '</a>';
   const total = {
-    sandy: B.filter(x => x.type === 'sandy' || x.type === 'pink').length,
-    pebble: B.filter(x => x.type === 'pebble').length,
-    rocky: B.filter(x => x.type === 'rocky').length,
-    easy: B.filter(x => x.access === 'Easy').length,
-    mod: B.filter(x => x.access === 'Moderate').length,
-    hard: B.filter(x => x.access === 'Challenging').length,
-    gem: B.filter(x => x.gem).length
+    sandy: BU.filter(x => x.type === 'sandy' || x.type === 'pink').length,
+    pebble: BU.filter(x => x.type === 'pebble').length,
+    rocky: BU.filter(x => x.type === 'rocky').length,
+    easy: BU.filter(x => x.access === 'Easy').length,
+    mod: BU.filter(x => x.access === 'Moderate').length,
+    hard: BU.filter(x => x.access === 'Challenging').length,
+    gem: BU.filter(x => x.gem).length
   };
-  const avgRating = avg(B.map(x => x.rating)), avgTemp = avg(B.map(x => x.temp));
+  const avgRating = avg(BU.map(x => x.rating)), avgTemp = avg(BU.map(x => x.temp));
   const byCount = rows.slice().sort((a, b) => b.k - a.k);
   const byTemp = rows.slice().sort((a, b) => b.temp - a.temp);
-  const top25 = B.slice().sort((a, b) => b.rating - a.rating || a.name.localeCompare(b.name)).slice(0, 25);
-  const warm = B.slice().sort((a, b) => b.temp - a.temp || b.rating - a.rating).slice(0, 10);
-  const cool = B.slice().sort((a, b) => a.temp - b.temp || b.rating - a.rating).slice(0, 10);
-  const gemTop = B.filter(x => x.gem).sort((a, b) => b.rating - a.rating || a.name.localeCompare(b.name)).slice(0, 15);
-  const hardest = B.filter(x => x.access === 'Challenging').sort((a, b) => b.rating - a.rating).slice(0, 10);
+  const top25 = BU.slice().sort((a, b) => b.rating - a.rating || a.name.localeCompare(b.name)).slice(0, 25);
+  const warm = BU.slice().sort((a, b) => b.temp - a.temp || b.rating - a.rating).slice(0, 10);
+  const cool = BU.slice().sort((a, b) => a.temp - b.temp || b.rating - a.rating).slice(0, 10);
+  const gemTop = BU.filter(x => x.gem).sort((a, b) => b.rating - a.rating || a.name.localeCompare(b.name)).slice(0, 15);
+  const hardest = BU.filter(x => x.access === 'Challenging').sort((a, b) => b.rating - a.rating).slice(0, 10);
   const blink = x => '<a href="../beach/' + x.slug + '/">' + esc(x.name) + '</a>';
   const title = 'Europe Beach Statistics: ' + n + ' Beaches Compared | ' + NAME;
   const desc = 'Data on ' + n + ' European beaches in ' + CL.length + ' countries: average ratings, sea temperatures, sand vs pebble, access difficulty and hidden gems by country.';
@@ -1552,7 +1552,7 @@ ${tbl(['Beach', 'Country', 'Access', 'Score'], gemTop.map(x => tr([blink(x), esc
 ${tbl(['Beach', 'Country', 'Score'], hardest.map(x => tr([blink(x), esc(x.country), f1(x.rating)])))}
 <h2>How to read these numbers</h2>
 <p>The dataset is editorial and selective: we cover beaches worth planning a trip around, not every shoreline, so country counts are not a measure of coastline length or quality. Temperatures and scores are approximate. See <a href="../about/">how we pick and rate beaches</a> for the method. Last updated ${D.updated}.</p>
-<p><a href="../#beaches">Browse all beaches</a> &middot; <a href="../regions/">Browse by region</a></p>`;
+<p><a href="../#beaches">Browse all beaches</a> &middot; <a href="../region/">Browse by region</a></p>`;
   const ld = [{ '@context': 'https://schema.org', '@type': 'Dataset', name: 'European beach statistics', description: desc, url: SITE + '/' + rel, creator: { '@type': 'Organization', name: NAME }, dateModified: D.updated, isAccessibleForFree: true },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: NAME, item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: 'Statistics', item: SITE + '/' + rel }] }];
   write(rel + 'index.html', layout({ depth: 1, path: rel, title, desc, body, ogimg: imgUrl(top25[0], 1200), ld }));
