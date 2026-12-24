@@ -1296,7 +1296,7 @@ function guideExtra(g) {
   ls = ls.slice().sort((a, b) => (a.country ? 1 : 0) - (b.country ? 1 : 0)).slice(0, 16);
   const top = pool.slice().sort((a, b) => b.rating - a.rating || a.name.localeCompare(b.name)).slice(0, 8);
   let out = '';
-  if (top.length) out += '<h2>' + esc(label) + '</h2>\n<ul class="links">' + top.map(b => '<li><a href="../../beach/' + b.slug + '/">' + esc(b.name) + '</a>, ' + esc(b.country) + ' (' + stars(b.rating) + '): best in ' + esc(b.season) + '</li>').join('') + '</ul>\n';
+  if (top.length) out += '<h2>' + esc(label) + '</h2>\n<ul class="links">' + top.map(b => '<li><a href="../../beach/' + b.slug + '/">' + esc(b.name) + '</a>, ' + esc(b.country) + ' (' + stars(b.rating) + '): ' + (/year/i.test(b.season || '') ? 'good all year' : 'best in ' + esc(b.season)) + '</li>').join('') + '</ul>\n';
   if (ls.length) out += '<h2>Ranked lists to go with this guide</h2>\n<ul class="links">' + ls.map(d => '<li><a href="../../best/' + d.slug + '/">' + esc(d.h1) + '</a></li>').join('') + '</ul>\n';
   return out;
 }
@@ -1322,6 +1322,7 @@ GUIDES.forEach(g => {
 <div style="color:${g.color};font-weight:600;text-transform:uppercase;font-size:13px;letter-spacing:.08em">${esc(g.cat)}</div>
 <h1>${esc(g.ptitle)}</h1>
 <p class="credit">${Math.max(1, Math.round(plain(g.html).split(/\s+/).length / 200))} min read &middot; Last updated ${D.updated}</p>
+<style>.guide-text table{display:block;overflow-x:auto;border-collapse:collapse;margin:14px 0;font-size:15px}.guide-text th,.guide-text td{padding:8px 12px;border-bottom:1px solid #e2dccd;text-align:left;vertical-align:top}.guide-text th{color:#0f4a63;border-bottom:2px solid #0f4a63}</style>
 <div class="guide-text">${asc(html)}</div>
 ${guideExtra(g)}<h2>More guides</h2>
 <ul class="links">${GUIDES.filter(x => x !== g).map(x => `<li><a href="../${x.slug}/">${esc(x.ptitle)}</a></li>`).join('')}</ul>
