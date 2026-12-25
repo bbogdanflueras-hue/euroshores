@@ -499,7 +499,7 @@ function shoesFor(b, i) {
 }
 const NUDE_M = { 'adabojana': "Mandatory. Naturist area on the Ada Bojana island, where nudity is the norm.", 'suhapunta': "Mandatory. Listed as a nudist beach on Rab; clothes are not expected." };
 const NUDE_O = new Set('superparadise sougia glykanera plakias agiospavlos agiagalini kommos hersonissos elia agiossostis plaka agiaanna agiaannaamorgos agprokopios mikroalyko vlychada katergo vatera kathisma falassarna banana myrtiotissa sistiana portonovo sirolo vignanotica guaceto vendicari piscinas portoferro maripintau meco barril fonte comporta ursa pessegueiro bordeira beliche prainha fuseta meiapraia zavial cabopino zrce zlatnirat nugal sunj lokrum valdanos maspalomas ingles cofete papagayo illetes sesilletes estrenc torta mesquida calamatzoc enporter sonbou macarella macarelleta monsul muertos bolonia torimbia vega gulpiyuri ballota xago silencio barayo capodifeno tahiti espiguette pampelonne brouis piemanson hossegor irakli'.split(' '));
-function nudismFor(b) { if (b.cc === 'TR') return 'Forbidden. Public nudity is not allowed on Turkish beaches, so keep swimwear on.'; if (b.cc === 'CY') return 'Forbidden. Public nudity is not allowed on Cyprus beaches, so keep swimwear on.'; if (NUDE_M[b.id]) return NUDE_M[b.id]; if (NUDE_O.has(b.id)) return 'Optional. Naturists use this beach or a part of it, so clothing is not required there. Check local signs and be discreet.'; if (b.cc === 'MT') return 'Forbidden. Public nudity is illegal in Malta.'; if (b.cc === 'AL') return 'Forbidden. Nudism is not legal on public beaches in Albania.'; return 'Forbidden. Clothing is expected; no naturist area is recorded for this beach in our sources.'; }
+function nudismFor(b) { if (b.cc === 'TR') return 'Forbidden. Public nudity is not allowed on Turkish beaches, so keep swimwear on.'; if (b.cc === 'CY') return 'Forbidden. Public nudity is not allowed on Cyprus beaches, so keep swimwear on.'; if (NUDE_M[b.id]) return NUDE_M[b.id]; if (NUDE_O.has(b.id)) return 'Optional. Naturists use this beach or a part of it, so clothing is not required there. Check local signs and be discreet.'; if (b.cc === 'MT') return 'Forbidden. Public nudity is illegal in Malta.'; if (b.cc === 'AL') return 'Forbidden. Nudism is not legal on public beaches in Albania.'; return ''; }
 
 function confTag(k, s) {
   if (k === 'shoes' || k === 'nudism' || !s) return '';
@@ -825,7 +825,7 @@ const LISTS = require('./lists.js')({ B: BU, CL, slug, esc, imgUrl, stars, SITE,
 const pick = (s, arr) => arr[[...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % arr.length];
 const ACC_VAR = {
   Easy: [ACC_NOTE.Easy, 'Getting here is easy: there is no long walk or difficult terrain, so most visitors can arrive without special equipment.', 'Access is straightforward, with an easy approach that suits most people, including those with children or limited mobility.', 'This is one of the easier beaches to reach, with a simple approach and no demanding walk.'],
-  Moderate: [ACC_NOTE.Moderate, 'Getting here takes a little effort: expect stairs, a short walk or an uneven track, and wear proper shoes rather than flip-flops.', 'The approach is moderate, with a short walk or rough ground, so sensible footwear and water are a good idea.', 'Access is not difficult but not effortless either; allow extra time for stairs or an uneven path.'],
+  Moderate: [ACC_NOTE.Moderate, 'Getting here takes a little effort: expect stairs, a short walk or an uneven track, and wear proper shoes rather than flip-flops.', 'The approach is moderate, with a short walk or rough ground, so sensible footwear and water are a good idea.', 'Access is rated moderate. See the practical info on this page for how to reach the beach and where to park.'],
   Challenging: [ACC_NOTE.Challenging, 'This is a demanding approach with a steep hike; carry plenty of water, start early and leave enough daylight for the return.', 'Reaching the beach involves a steep and tiring walk, so go prepared with water, sturdy shoes and time to spare.', 'Expect a hard walk in and out; start early in the day and do not underestimate the climb back.']
 };
 function extraSections(b, more, nearD) {
@@ -937,7 +937,7 @@ B.forEach(b => {
   if (inf && (inf.parking || inf.camper)) faqs.push(['Is there parking at ' + b.name + '?', [inf.parking, inf.camper && ('Campers and motorhomes: ' + inf.camper)].filter(Boolean).map(nodot).join('. ') + '. Fees and rules change, so confirm locally.']);
   if (inf && inf.sunbeds) faqs.push(['Are there sunbeds at ' + b.name + '?', nodot(inf.sunbeds) + '. Prices are approximate and change by season.']);
   faqs.push(['Do you need water shoes at ' + b.name + '?', shoesFor(b, inf || {})]);
-  faqs.push(['Is nudism allowed at ' + b.name + '?', nudismFor(b)]);
+  if (nudismFor(b)) faqs.push(['Is nudism allowed at ' + b.name + '?', nudismFor(b)]);
   const tcands = [b.name + ', ' + b.country + ' - Best Time, Parking & Tips | ' + NAME, b.name + ', ' + b.country + ' - Best Time & Tips | ' + NAME, b.name + ' - Best Time, Parking & Tips | ' + NAME, b.name + ' - Best Time & Tips | ' + NAME, b.name + ', ' + b.country + ' - Beach Guide | ' + NAME, b.name + ' - Beach Guide | ' + NAME, b.name + ', ' + b.country + ' | ' + NAME];
   const title = tcands.find(t => t.length <= 60) || tcands[tcands.length - 1];
 
@@ -1059,7 +1059,7 @@ const CINFO = {
     good: "Croatia has used the euro since 2023. Many Croatian beaches are pebble or rock, so water shoes are useful. Strong winds such as the bora and jugo can affect sailing and ferry services.",
     faqs: [
       ["When is the best time to visit Croatian beaches?", "June to September, with late June and September being warm and less crowded."],
-      ["Are Croatian beaches sandy?", "Mostly not. Pebble and rock are far more common than sand, and the water is usually very clear. Sakarun is better known for fine pebbles and shallow water."]
+      ["Are Croatian beaches sandy?", "Mostly not. Pebble and rock are far more common than sand, and the water is usually very clear. Sandy exceptions include Sakarun on Dugi Otok, Rajska Plaza on Rab and Saplunara on Mljet."]
     ]
   },
   albania: {
@@ -1602,8 +1602,8 @@ console.log('generated', urls.length, 'urls');
   h = h.replace(/(<meta name="theme-color")/, seo + '  $1');
   if (h.indexOf('href="about/"') < 0) h = h.replace('<a href="#newsletter">Newsletter</a></div>', '<a href="#newsletter">Newsletter</a><a href="about/">About</a></div>');
   h = h.replace(/<section id="directory"[\s\S]*?<\/section>\n?/, '');
-  let dir = '<section id="directory" style="max-width:1100px;margin:0 auto;padding:40px 24px"><h2 style="font-family:Playfair Display,serif;margin-bottom:14px">All beaches by country</h2>';
-  CL.forEach(c => { dir += '<h3 style="margin:14px 0 4px"><a href="country/' + c.slug + '/">Best beaches in ' + esc(c.name) + '</a></h3><p>' + c.list.map(b => '<a href="beach/' + b.slug + '/">' + esc(b.name) + '</a>').join(' &middot; ') + '</p>'; });
+  let dir = '<section id="directory" style="max-width:1100px;margin:0 auto;padding:40px 24px"><h2 style="font-family:Playfair Display,serif;margin-bottom:14px">Browse beaches by country</h2>';
+  dir += '<p>' + CL.map(c => '<a href="country/' + c.slug + '/">Best beaches in ' + esc(c.name) + '</a> (' + c.list.filter(x => !CANON[x.id]).length + ')').join(' &middot; ') + '</p>';
   dir += '<h3 style="margin:18px 0 4px">More ways to browse</h3><p><a href="new/">Newest beaches</a> &middot; <a href="hidden-gems/">Hidden gem beaches</a> &middot; <a href="feed.xml">RSS feed</a></p>'
   { const rh = HUBS.filter(h => BU.filter(b => hubOf(b) === h).length >= 5); dir += '<h3 style="margin:18px 0 4px">Browse by region</h3><p><a href="region/">All beach regions</a> &middot; ' + rh.map(h => '<a href="region/' + h.slug + '/">' + esc(h.name.charAt(0).toUpperCase() + h.name.slice(1)) + '</a>').join(' &middot; ') + '</p>'; }
   dir += LISTS.homeLinks();
