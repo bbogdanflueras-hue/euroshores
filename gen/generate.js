@@ -769,24 +769,26 @@ function listExtra(rel, content) {
 }
 
 // Booking box (partner links) on beach pages. Off until partner IDs are added: fill the IDs and set on: true.
-const AFF = { on: false, booking: '', gyg: '', cars: '' };
+const AFF = { on: true, booking: '', gyg: 'EZSRWSU', cars: '' }; // a link only shows once its ID is filled in
 function affBox(b) {
-  const town = String(b.loc || '').split(/,\s*/)[0] || b.name;
-  const links = [
-    ['Places to stay near ' + town, 'https://www.booking.com/searchresults.html?ss=' + encodeURIComponent(town + ', ' + b.country) + (AFF.booking ? '&aid=' + AFF.booking : '')],
-    ['Tours and boat trips around ' + b.name, 'https://www.getyourguide.com/s/?q=' + encodeURIComponent(town + ' ' + b.country) + (AFF.gyg ? '&partner_id=' + AFF.gyg : '')],
-    ['Compare car rental in ' + b.country, 'https://www.discovercars.com/' + (AFF.cars ? '?a_aid=' + AFF.cars : '')]
-  ];
-  return '<div class="affbox" style="border:1px solid #e3e9ef;background:#f6fafc;border-radius:12px;padding:14px 16px;margin:18px 0"><h2 style="margin-top:0">Plan your trip to ' + esc(b.name) + '</h2><ul style="margin:0;padding-left:18px">' +
-    links.map(l => '<li><a href="' + l[1].replace(/&/g, '&amp;') + '" rel="sponsored nofollow noopener" target="_blank">' + esc(l[0]) + '</a></li>').join('') +
-    '</ul><p style="font-size:13px;color:#6b7a8d;margin:8px 0 0">Partner links: if you book through them, EuroShores may earn a small commission at no extra cost to you. It never affects our ratings.</p></div>';
+  const segs = dec(String(b.loc || '')).split(/,\s*/).filter(x => x && x !== b.country);
+  const town = segs[0] || dec(b.name);
+  const area = segs.length > 1 ? town + ' ' + segs[segs.length - 1] : (segs.length ? town : town + ' ' + b.country);
+  const links = [];
+  if (AFF.booking) links.push(['Places to stay near ' + town, 'https://www.booking.com/searchresults.html?ss=' + encodeURIComponent(town + ', ' + b.country) + '&aid=' + AFF.booking]);
+  if (AFF.gyg) links.push(['Tours and activities around ' + town + ' on GetYourGuide', 'https://www.getyourguide.com/s/?q=' + encodeURIComponent(area) + '&partner_id=' + AFF.gyg + '&utm_medium=online_publisher']);
+  if (AFF.cars) links.push(['Compare car rental in ' + b.country + ' on DiscoverCars', 'https://www.discovercars.com/?a_aid=' + AFF.cars]);
+  if (!links.length) return '';
+  return '<div class="affbox" style="border:1px solid #e3e9ef;background:#f6fafc;border-radius:12px;padding:14px 16px;margin:18px 0"><h2 style="margin-top:0">Plan your trip to ' + esc(dec(b.name)) + '</h2><ul style="margin:0;padding-left:18px">' +
+    links.map(l => '<li><a href="' + l[1].replace(/&/g, '&amp;') + '" rel="sponsored nofollow noopener" target="_blank">' + esc(l[0]) + '</a> (partner link)</li>').join('') +
+    '</ul><p style="font-size:13px;color:#5a6876;margin:8px 0 0">If you book through a partner link, EuroShores may earn a small commission at no extra cost to you. It never affects our ratings.</p></div>';
 }
 function addAff(rel, content) {
   if (!AFF.on) return content;
   const m = rel.match(/^beach\/([a-z0-9-]+)\/index\.html$/);
   if (!m) return content;
   const b = BU.find(x => x.slug === m[1]);
-  if (!b) return content;
+  if (!b || !DEEP[b.slug]) return content; // only pages with researched Before-you-go sections
   const at = content.indexOf('<h2>Frequently asked questions');
   return at < 0 ? content : content.slice(0, at) + affBox(b) + content.slice(at);
 }
@@ -1369,7 +1371,7 @@ ${guideExtra(g)}<h2>More guides</h2>
 <h2>Where the details come from</h2>
 <p>Facts such as seasons, water temperatures, facilities and access are compiled from public sources and are approximate. Access rules change, especially at protected or very popular beaches (some require booking, limit numbers or close for conservation). Where we have checked a rule against recent sources we say so on the beach page, but you should always confirm with the local municipality or official site before you travel.</p>
 <h2 id="editorial">Editorial policy and corrections</h2>
-<p>Beach pages are compiled from public sources: official tourism boards, municipal pages, local press and visitor reports. We have no paid placements and no sponsored rankings; any affiliate link would be labelled. Each page shows the date its practical details were last verified. Conditions such as parking rules, sunbed prices and access can change, so check locally before you travel. Disclaimer: information on this site, including nudism status and water shoe advice, comes from public sources and may be incomplete or out of date. It is a guide only and not legal advice, and local rules and signs always take priority. EuroShores accepts no liability for errors or for decisions made from this information. If you spot an error, use the reader-tip box on the beach page or <a href="../suggest-a-beach/">send us a note</a> and we will review and correct it, normally within a few days.</p>
+<p>Beach pages are compiled from public sources: official tourism boards, municipal pages, local press and visitor reports. We have no paid placements and no sponsored rankings; affiliate links are labelled as partner links. Each page shows the date its practical details were last verified. Conditions such as parking rules, sunbed prices and access can change, so check locally before you travel. Disclaimer: information on this site, including nudism status and water shoe advice, comes from public sources and may be incomplete or out of date. It is a guide only and not legal advice, and local rules and signs always take priority. EuroShores accepts no liability for errors or for decisions made from this information. If you spot an error, use the reader-tip box on the beach page or <a href="../suggest-a-beach/">send us a note</a> and we will review and correct it, normally within a few days.</p>
 <h2>Photos</h2>
 <p>Photos come from <a href="https://commons.wikimedia.org/" rel="noopener">Wikimedia Commons</a> and are credited to their authors with their licences on each beach page.</p>
 <h2>Explore</h2>
@@ -1415,6 +1417,8 @@ ${guideExtra(g)}<h2>More guides</h2>
 <p class="lead">You can use every part of ${NAME} without an account. An account is optional and only exists to keep your favorite beaches in sync across your devices.</p>
 <h2>Advertising and cookies</h2>
 <p>${NAME} shows ads through Google AdSense. Google and its advertising partners may use cookies and similar technologies to serve and measure ads, including ads based on your earlier visits to this and other websites. Google's use of advertising cookies lets it and its partners serve ads to you based on your visit to our site and other sites on the internet.</p>
+<h2>Partner links</h2>
+<p>Some beach pages contain partner links, for example to GetYourGuide, and each one is labelled. If you follow one, the partner can see that you came from EuroShores and may set its own cookies under its own privacy policy. If you then book, EuroShores may earn a commission at no extra cost to you.</p>
 <p>In the European Economic Area, the United Kingdom and Switzerland you are asked for consent through a consent message before personalised ads are shown, and you can change your choice at any time through the privacy settings link where it is offered. You can also opt out of personalised advertising at <a href="https://adssettings.google.com" rel="noopener">Google Ad Settings</a> or <a href="https://www.aboutads.info" rel="noopener">aboutads.info</a>. Learn how Google uses data from sites that use its services at <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">policies.google.com/technologies/partner-sites</a>.</p>
 <p>We also use GoatCounter for simple visit statistics. It sets no cookies and does not track you across sites.</p>
 <h2>Favorites without an account</h2>
