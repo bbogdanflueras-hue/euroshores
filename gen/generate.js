@@ -1311,6 +1311,10 @@ function guideExtra(g) {
   return out;
 }
 
+// ---- merged guides: old addresses forward to the better guide
+const GUIDE_MOVED = {"beach-day-checklist-what-to-pack-and-what-to-skip":"packing-checklist/","when-to-visit-europe-s-beaches-months-crowds-and-water-temperature":"guide/best-time-to-visit-each-country/","free-vs-paid-beaches-in-europe-what-you-actually-pay-for":"guide/beach-parking-in-europe-free-or-paid-data-from-852-beaches/","planning-a-beach-trip-choosing-a-base-and-day-trips":"guide/how-to-pick-the-right-beach-in-europe-sand-pebbles-or-rock/","beach-photography-tips-light-timing-and-crowd-free-shots":"","beaches-for-families-what-to-look-for-with-young-children":"guide/best-family-beaches-in-europe-for-2027-easy-access-and-gentle-water/","sun-safety-at-the-beach-a-simple-guide":"guide/beach-safety-basics-flags-currents-and-jellyfish/","snorkelling-basics-at-rocky-coves":"guide/best-snorkelling-and-diving-spots/","leave-no-trace-on-quiet-beaches-simple-etiquette":"guide/beach-safety-basics-flags-currents-and-jellyfish/"};
+Object.keys(GUIDE_MOVED).forEach(k => { const to = SITE + '/' + GUIDE_MOVED[k]; const dir = path.join(ROOT, 'guide', k); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, 'index.html'), '<!DOCTYPE html>\n<html lang="en"><head><meta charset="UTF-8"/><title>This guide has moved | EuroShores</title><link rel="canonical" href="' + to + '"/><meta http-equiv="refresh" content="0; url=' + to + '"/></head><body><p>This guide has moved. <a href="' + to + '">Continue to the new page</a>.</p></body></html>\n'); });
+
 GUIDES.forEach(g => {
   const rel = 'guide/' + g.slug + '/';
   const SEOT = { 'budget-beach-holidays-in-europe': ['Cheap Beach Holidays in Europe: Costs and Tips | EuroShores', 'Beaches are free almost everywhere in Europe. See what sunbeds, parking, boats and food really cost, and the cheapest coasts for 2027.'] }; const title = SEOT[g.slug] ? SEOT[g.slug][0] : g.ptitle + ' | ' + NAME;
