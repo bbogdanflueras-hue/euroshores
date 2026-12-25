@@ -1325,6 +1325,7 @@ GUIDES.forEach(g => {
     { '@context': 'https://schema.org', '@type': 'Article', headline: g.ptitle, description: plain(g.desc), dateModified: D.updated, author: { '@type': 'Organization', name: NAME }, publisher: { '@type': 'Organization', name: NAME }, mainEntityOfPage: SITE + '/' + rel },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: NAME, item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: g.ptitle, item: SITE + '/' + rel }] }
   ];
+  if (g.html.includes('video/june-vs-september-sea.mp4')) ld.push({ '@context': 'https://schema.org', '@type': 'VideoObject', name: 'June or September: when is the sea warmer in Europe?', description: 'A 39-second comparison of June and September sea temperatures at five European beaches.', thumbnailUrl: SITE + '/video/june-vs-september-sea.jpg', contentUrl: SITE + '/video/june-vs-september-sea.mp4', uploadDate: '2026-12-25T20:15:00+02:00', duration: 'PT39S' });
   // link beach names mentioned in <b>..</b> to their pages
   const html = g.html.replace(/<b>([^<]*)<\/b>/g, (m, t) => {
     const txt = dec(t);
