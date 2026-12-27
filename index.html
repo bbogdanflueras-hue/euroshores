@@ -833,7 +833,7 @@
 
 <!-- TOP RATED -->
 <section id="top-rated">
-  <div class="section-label reveal">Editors' favourites</div>
+  <div class="section-label reveal">Editor's favourites</div>
   <h2 class="reveal reveal-d1">Top Rated Beaches</h2>
   <p class="section-desc reveal reveal-d2">The beaches with the highest editorial scores.</p>
   <div class="top-rated-list" id="topList"></div>
@@ -1075,7 +1075,7 @@ function openBeach(id){
    '<p class="card-desc">'+b.desc+'</p>'+
    '<p style="margin:6px 0 12px"><a href="beach/'+SLUG[id]+'/">Open the full '+b.name+' guide &rarr;</a></p>'+
    '<p style="margin:0 0 12px"><a href="https://www.google.com/maps/dir/?api=1&amp;destination='+b.lat+','+b.lng+'" target="_blank" rel="noopener"><strong>Take me there</strong></a> &middot; <a href="https://waze.com/ul?ll='+b.lat+','+b.lng+'&amp;navigate=yes" target="_blank" rel="noopener">Waze</a> &middot; <a href="https://maps.apple.com/?daddr='+b.lat+','+b.lng+'" target="_blank" rel="noopener">Apple Maps</a></p>'+
-   '<div class="facts"><div class="fact"><b>'+ic('cal',13)+'Best season</b>'+b.season+'</div><div class="fact"><b>'+ic('therm',13)+'Water temp</b>~'+b.temp+'&#176;C in season</div><div class="fact"><b>'+ic('compass',13)+'Access</b>'+b.access+'</div><div class="fact"><b>'+ic('info',13)+'Facilities</b>'+b.fac+'</div><div class="fact"><b>'+ic('car',13)+'Getting there</b>'+b.park+'</div><div class="fact"><b>'+ic('sun',13)+'Local tip</b>'+b.tip+'</div></div>'+
+   '<div class="facts"><div class="fact"><b>'+ic('cal',13)+'Best season</b>'+b.season+'</div><div class="fact"><b>'+ic('therm',13)+Sea in August</b>~'+b.temp+'&#176;C</div><div class="fact"><b>'+ic('compass',13)+'Access</b>'+b.access+'</div><div class="fact"><b>'+ic('info',13)+'Facilities</b>'+b.fac+'</div><div class="fact"><b>'+ic('car',13)+'Getting there</b>'+b.park+'</div><div class="fact"><b>'+ic('sun',13)+'Local tip</b>'+b.tip+'</div></div>'+
    '<div class="updated">'+(b.cr?'Photo: '+esc(b.cr.by)+', '+b.cr.lic+', via <a href="https://commons.wikimedia.org/wiki/File:'+b.wm+'" target="_blank" rel="noopener">Wikimedia Commons</a><br>':'')+'Last updated October 2026 &#183; <a href="https://www.google.com/maps/search/?api=1&query='+b.lat+','+b.lng+'" target="_blank" rel="noopener">Open in Google Maps</a></div>'+
    '<h4>Visitor reviews</h4><div id="revList">'+revHTML(id)+'</div>'+
    '<h4>Write a review</h4><form class="rev-form" id="revForm" data-id="'+id+'"><div class="row"><input name="name" placeholder="Your name" maxlength="40" required aria-label="Your name"/><select name="stars" aria-label="Rating"><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option><option value="2">2 stars</option><option value="1">1 star</option></select></div><textarea name="text" rows="3" placeholder="Share your experience..." maxlength="500" required aria-label="Your review"></textarea><button class="btn-solid" type="submit">Submit review</button><div class="hint">Reviews are saved in this browser only and are not shared with other visitors.</div></form></div>';
@@ -1090,7 +1090,7 @@ function openRating(){
 }
 function openCompare(){
   var l = CMP.map(function(id){return BY[id];}); if(l.length<2) return;
-  var rows = [['Country',function(b){return b.country;}],['Type',function(b){return b.tag;}],['Score',function(b){return b.rating.toFixed(1)+' '+stars(b.rating);}],['Best season',function(b){return b.season;}],['Water temp',function(b){return '~'+b.temp+'&#176;C';}],['Access',function(b){return b.access;}],['Facilities',function(b){return b.fac;}],['Getting there',function(b){return b.park;}],['Local tip',function(b){return b.tip;}]];
+  var rows = [['Country',function(b){return b.country;}],['Type',function(b){return b.tag;}],['Score',function(b){return b.rating.toFixed(1)+' '+stars(b.rating);}],['Best season',function(b){return b.season;}],['Sea in August',function(b){return '~'+b.temp+'&#176;C';}],['Access',function(b){return b.access;}],['Facilities',function(b){return b.fac;}],['Getting there',function(b){return b.park;}],['Local tip',function(b){return b.tip;}]];
   var t = '<div class="compare-wrap"><h3 style="font-family:Playfair Display,serif;margin-bottom:14px;color:var(--text-dark)">Compare beaches</h3><table class="compare-table"><thead><tr><th></th>'+l.map(function(b){return '<th>'+b.name+'</th>';}).join('')+'</tr></thead><tbody>'+rows.map(function(r){return '<tr><td>'+r[0]+'</td>'+l.map(function(b){return '<td>'+r[1](b)+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div>';
   openModal(t, true);
 }
