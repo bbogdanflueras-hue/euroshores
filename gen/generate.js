@@ -834,7 +834,7 @@ const ACC_VAR = {
 function parkShort(b) {
   const p = String((INFO[b.slug] || {}).parking || b.park || '');
   if (!p) return '';
-  if (/^\s*(boat only|no car|no road|on foot only|no parking)/i.test(p)) return 'No car access';
+  if (/^\s*(boat only|no car|no road|on foot only|no parking)/i.test(p) || /boat only/i.test(b.park || '')) return 'No car access';
   const paid = /\bpaid\b|\bfees?\b|\u20ac|\beur\b|\beuros?\b|\bcharge/i.test(p) && !/no (parking )?fee|not paid/i.test(p), free = /\bfree\b/i.test(p) && !/free (spaces|spots|places)/i.test(p);
   return paid && free ? 'Free and paid' : paid ? 'Paid' : free ? 'Free' : '';
 }
