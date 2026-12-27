@@ -10,6 +10,9 @@ module.exports = function (c) {
   // Monthly sea temperature per beach (NOAA climatology), so month lists show that month and not the summer figure
   var SST = {}; try { SST = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'sst.json'), 'utf8')); } catch (e) { /* no sea temperatures */ }
   function seaIn(b, m) { var s = SST[b.slug]; return s && s.length === 12 ? Math.round(s[m]) : null; }
+  var NOTES = {}; try { NOTES = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'month-notes.json'), 'utf8')); } catch (e) { /* no notes */ }
+  // Navagio is closed to landings, so it does not belong in where-to-go lists by month
+  function openNow(b) { return b.id !== 'navagio'; }
   var defs = [], by = {}, seen = {}, memb = {};
 
   function top(arr, n) { return arr.slice().sort(function (a, b) { return b.rating - a.rating || a.name.localeCompare(b.name); }).slice(0, n); }
@@ -42,7 +45,7 @@ module.exports = function (c) {
   });
   for (var mi = 4; mi <= 9; mi++) {
     (function (mn) {
-      add('best-beaches-in-' + mn.toLowerCase(), 'month', 'Best Beaches in Europe in ' + mn, 'beaches to visit in ' + mn, B.filter(function (b) { return monthsOf(b).indexOf(mn) >= 0; }), { how: HOW.month });
+      add('best-beaches-in-' + mn.toLowerCase(), 'month', 'Best Beaches in Europe in ' + mn, 'beaches to visit in ' + mn, B.filter(function (b) { return openNow(b) && monthsOf(b).indexOf(mn) >= 0; }), { how: HOW.month });
     })(MONTHS[mi]);
   }
   var INFO = c.INFO || {};
@@ -61,7 +64,7 @@ module.exports = function (c) {
   function addMonths(arr, S, N) {
     for (var mi = 3; mi <= 9; mi++) {
       (function (mn) {
-        add('best-beaches-in-' + S + '-in-' + mn.toLowerCase(), 'month', 'Best Beaches in ' + N + ' in ' + mn, 'beaches to visit in ' + N + ' in ' + mn, arr.filter(function (b) { return monthsOf(b).indexOf(mn) >= 0; }), { country: N, how: HOW.month });
+        add('best-beaches-in-' + S + '-in-' + mn.toLowerCase(), 'month', 'Best Beaches in ' + N + ' in ' + mn, 'beaches to visit in ' + N + ' in ' + mn, arr.filter(function (b) { return openNow(b) && monthsOf(b).indexOf(mn) >= 0; }), { country: N, how: HOW.month });
       })(MONTHS[mi]);
     }
   }
@@ -148,6 +151,8 @@ module.exports = function (c) {
       easy.length ? ['Which of these beaches are easiest to reach?', easy.slice(0, 5).map(function (b) { return b.name; }).join(', ') + (easy.length > 5 ? ' and ' + (easy.length - 5) + ' more' : '') + ' have easy access.' + (easy.length < L.length ? ' The others need a walk, stairs or a rougher road, so check the access note on each page.' : ' Check each beach page for parking, paths and facilities.')] : ['Do these beaches need a long walk?', 'Most need some walking, stairs or a rough road, so wear proper shoes and check the access note on each beach page.']
     ];
     if (isM) faqs[1] = ['How warm is the sea in ' + mn + ' at these beaches?', 'On average about ' + mAvg + ' degrees C in ' + mn + '. The warmest on our list are ' + warm.slice(0, 3).map(function (b) { return b.name + ' in ' + b.country + ' (' + seaIn(b, mi) + ' degrees C)'; }).join(', ') + '. These are long-term averages, so any year can be warmer or cooler.'];
+    if (NOTES[d.slug]) faqs = NOTES[d.slug].faqs.concat(faqs.filter(function (f) { return !/^How warm is the sea/.test(f[0]); }));
+    if (isM && d.country && /-in-(april|may|june|october)$/.test(d.slug)) { var tt = d.h1 + ': Sea Temps & Top Picks'; if (tt.length <= 60) title = tt; }
     var rel2 = related(d);
     var ld = [
       { '@context': 'https://schema.org', '@type': 'ItemList', name: d.h1, itemListElement: L.map(function (b, i) { return { '@type': 'ListItem', position: i + 1, url: SITE + '/beach/' + b.slug + '/', name: b.name }; }) },
@@ -155,7 +160,7 @@ module.exports = function (c) {
       { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(function (f) { return { '@type': 'Question', name: f[0], acceptedAnswer: { '@type': 'Answer', text: f[1] } }; }) }
     ];
     var ctry = d.country ? CL.filter(function (x) { return x.name === d.country; })[0] : null;
-    var body = CSSX + '<div class="crumbs"><a href="../../">' + NAME + '</a> &rsaquo; <a href="../">Best of</a> &rsaquo; ' + esc(d.h1) + '</div>\n<h1>' + esc(d.h1) + '</h1>\n<p class="lead">' + esc(lead1) + '</p>\n<p>' + esc(lead2) + '</p>\n<p class="noprint"><a href="' + pinUrl(d, t1) + '" target="_blank" rel="noopener" style="display:inline-block;background:#e60023;color:#fff;padding:8px 18px;border-radius:999px;font-weight:600;text-decoration:none">Save on Pinterest</a></p>\n' +
+    var body = CSSX + '<div class="crumbs"><a href="../../">' + NAME + '</a> &rsaquo; <a href="../">Best of</a> &rsaquo; ' + esc(d.h1) + '</div>\n<h1>' + esc(d.h1) + '</h1>\n<p class="lead">' + esc(lead1) + '</p>\n<p>' + esc(lead2) + '</p>\n' + ((NOTES[d.slug] || {}).intro || '') + '<p class="noprint"><a href="' + pinUrl(d, t1) + '" target="_blank" rel="noopener" style="display:inline-block;background:#e60023;color:#fff;padding:8px 18px;border-radius:999px;font-weight:600;text-decoration:none">Save on Pinterest</a></p>\n' +
       '<nav class="toc" aria-label="On this page"><strong>On this page:</strong> <a href="#compare">Quick comparison</a> &middot; ' + (seaSec ? '<a href="#warmest">Warmest sea</a> &middot; ' : '') + '<a href="#ranked">Full ranking</a> &middot; <a href="#picked">How we picked</a> &middot; <a href="#faq">FAQ</a> &middot; <a href="#more">More lists</a></nav>\n<h2 id="compare">Quick comparison</h2>\n<div class="cmpw"><table class="cmp"><tr><th>#</th><th>Beach</th><th>Country</th><th>Score</th><th>' + (isM ? 'Sea in ' + mn : 'Summer sea') + '</th><th>Best season</th><th>Access</th></tr>' + rows + '</table></div>\n' +
       seaSec + '<h2 id="ranked">The full ranking</h2>\n<div class="grid">' + cards + '</div>\n' +
       '<h2 id="picked">How we picked these beaches</h2>\n<p>' + esc(d.how) + ' See <a href="../../about/">how we rate beaches</a> for the full method.</p>\n' +
