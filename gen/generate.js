@@ -771,7 +771,15 @@ function listExtra(rel, content) {
 }
 
 // Booking box (partner links) on beach pages. Off until partner IDs are added: fill the IDs and set on: true.
-const AFF = { on: true, booking: '', gyg: 'EZSRWSU', cars: '' }; // a link only shows once its ID is filled in
+const AFF = { on: true, booking: '', gyg: 'EZSRWSU', cars: 'euroshores' }; // a link only shows once its ID is filled in
+// DiscoverCars page for the country, or for the island group when they have one
+const CAR_HUB = { sardinia: ['italy-sardinia', 'Sardinia'], sicily: ['italy-sicily', 'Sicily'], 'canary-islands': ['spain-canary-islands', 'the Canary Islands'], crete: ['greece-crete', 'Crete'] };
+const CAR_CC = new Set(['spain', 'greece', 'italy', 'france', 'portugal', 'croatia', 'cyprus', 'turkey', 'malta', 'montenegro', 'albania', 'bulgaria', 'germany', 'ireland', 'poland', 'romania', 'slovenia']);
+function carLink(b) {
+  const h = hubOf(b), c = slug(b.country);
+  const t = (h && CAR_HUB[h.slug]) || (/Madeira|Porto Santo/.test(b.loc) ? ['portugal/madeira', 'Madeira'] : [CAR_CC.has(c) ? c : '', b.country]);
+  return ['Compare car rental in ' + t[1] + ' on DiscoverCars', 'https://www.discovercars.com/' + t[0] + '?a_aid=' + AFF.cars];
+}
 function affBox(b) {
   const segs = dec(String(b.loc || '')).split(/,\s*/).filter(x => x && x !== b.country);
   const town = segs[0] || dec(b.name);
@@ -779,7 +787,7 @@ function affBox(b) {
   const links = [];
   if (AFF.booking) links.push(['Places to stay near ' + town, 'https://www.booking.com/searchresults.html?ss=' + encodeURIComponent(town + ', ' + b.country) + '&aid=' + AFF.booking]);
   if (AFF.gyg) links.push(['Tours and activities around ' + town + ' on GetYourGuide', 'https://www.getyourguide.com/s/?q=' + encodeURIComponent(area) + '&partner_id=' + AFF.gyg + '&utm_medium=online_publisher']);
-  if (AFF.cars) links.push(['Compare car rental in ' + b.country + ' on DiscoverCars', 'https://www.discovercars.com/?a_aid=' + AFF.cars]);
+  if (AFF.cars) links.push(carLink(b));
   if (!links.length) return '';
   return '<div class="affbox" style="border:1px solid #e3e9ef;background:#f6fafc;border-radius:12px;padding:14px 16px;margin:18px 0"><h2 style="margin-top:0">Plan your trip to ' + esc(dec(b.name)) + '</h2><ul style="margin:0;padding-left:18px">' +
     links.map(l => '<li><a href="' + l[1].replace(/&/g, '&amp;') + '" rel="sponsored nofollow noopener" target="_blank">' + esc(l[0]) + '</a> (partner link)</li>').join('') +
@@ -1444,7 +1452,7 @@ ${guideExtra(g)}<h2>More guides</h2>
 <p>${NAME} uses Google AdSense for advertising. Ads may not be running at the moment. When they are, Google and its advertising partners may use cookies and similar technologies to serve and measure ads, including ads based on your earlier visits to this and other websites. Google's use of advertising cookies lets it and its partners serve ads to you based on your visit to our site and other sites on the internet.</p>
 <p>In the European Economic Area, the United Kingdom and Switzerland you are asked for consent through a consent message before personalised ads are shown. You can change your choice later by clearing this site's cookies in your browser. You can also opt out of personalised advertising at <a href="https://adssettings.google.com" rel="noopener">Google Ad Settings</a> or <a href="https://www.aboutads.info" rel="noopener">aboutads.info</a>. Learn how Google uses data from sites that use its services at <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">policies.google.com/technologies/partner-sites</a>.</p>
 <h2>Partner links</h2>
-<p>Some beach pages contain partner links, for example to GetYourGuide, and each one is labelled. If you follow one, the partner can see that you came from EuroShores and may set its own cookies under its own privacy policy. If you then book, EuroShores may earn a commission at no extra cost to you.</p>
+<p>The home page and some beach pages contain partner links to GetYourGuide and DiscoverCars, and each one is labelled. If you follow one, the partner can see that you came from EuroShores and may set its own cookies under its own privacy policy. If you then book, EuroShores may earn a commission at no extra cost to you.</p>
 <h2>Visit statistics</h2>
 <p>We also use GoatCounter for simple visit statistics. It sets no cookies and does not track you across sites.</p>
 <h2>Favorites without an account</h2>
@@ -1638,7 +1646,7 @@ console.log('generated', urls.length, 'urls');
   h = h.replace(/(<meta name="theme-color")/, seo + '  $1');
   if (h.indexOf('href="about/"') < 0) h = h.replace('<a href="#newsletter">Newsletter</a></div>', '<a href="#newsletter">Newsletter</a><a href="about/">About</a></div>');
   h = h.replace(/<section id="when"[\s\S]*?<\/section>\n?/, '');
-  h = h.replace('<!-- NEWSLETTER -->', '<section id="when" style="max-width:1100px;margin:0 auto;padding:40px 24px"><h2 style="font-family:Playfair Display,serif;margin:0 0 6px">When are you going?</h2><p style="margin:0 0 18px;color:#5b6b7b">Pick a month and see where the sea and the weather are right.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px">' + GUIDE_MONTHS.map(x => '<a href="' + x[0] + '" style="display:block;background:#fff;border:1px solid #e2e8ee;border-radius:12px;padding:14px 16px;text-decoration:none;color:#0f4a63"><small style="display:block;color:#6b7a8d;font-size:12.5px">' + x[1] + '</small><strong>' + x[2] + '</strong></a>').join('') + '</div></section>\n<!-- NEWSLETTER -->');
+  h = h.replace('<!-- NEWSLETTER -->', '<section id="when" style="max-width:1100px;margin:0 auto;padding:40px 24px"><h2 style="font-family:Playfair Display,serif;margin:0 0 6px">When are you going?</h2><p style="margin:0 0 18px;color:#5b6b7b">Pick a month and see where the sea and the weather are right.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px">' + GUIDE_MONTHS.map(x => '<a href="' + x[0] + '" style="display:block;background:#fff;border:1px solid #e2e8ee;border-radius:12px;padding:14px 16px;text-decoration:none;color:#0f4a63"><small style="display:block;color:#6b7a8d;font-size:12.5px">' + x[1] + '</small><strong>' + x[2] + '</strong></a>').join('') + '</div>' + (AFF.on && AFF.cars ? '<p style="margin:18px 0 0;color:#6b7a8d;font-size:15px">Many quiet beaches are hard to reach by bus. <a href="https://www.discovercars.com/?a_aid=' + AFF.cars + '" rel="sponsored nofollow noopener" target="_blank" style="color:#1a7f9e;font-weight:600">Compare car rental prices on DiscoverCars</a> (partner link: if you book, EuroShores may earn a small commission at no extra cost to you).</p>' : '') + '</section>\n<!-- NEWSLETTER -->');
   h = h.replace(/<section id="directory"[\s\S]*?<\/section>\n?/, '');
   let dir = '<section id="directory" style="max-width:1100px;margin:0 auto;padding:40px 24px"><h2 style="font-family:Playfair Display,serif;margin-bottom:14px">Browse beaches by country</h2>';
   dir += '<p>' + CL.map(c => '<a href="country/' + c.slug + '/">Best beaches in ' + esc(c.name) + '</a> (' + c.list.filter(x => !CANON[x.id]).length + ')').join(' &middot; ') + '</p>';
