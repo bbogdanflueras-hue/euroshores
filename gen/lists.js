@@ -52,7 +52,7 @@ module.exports = function (c) {
   function inf(b) { return INFO[b.slug] || {}; }
   function hasSun(b) { var s = inf(b).sunbeds || ''; return s && !/^(none|no |not available)/i.test(s) && /sunbed|umbrella|lounger|deckchair|rental|paid/i.test(s); }
   function noSun(b) { var s = inf(b).sunbeds || ''; return /^(none|no sunbed|no rental|not available)/i.test(s) && !/confirmed|expected|details|check|most of|at nearby|neighbouring|nearby|nearest/i.test(s); }
-  function freePark(b) { return /\bfree\b/i.test(inf(b).parking || ''); }
+  function freePark(b) { var p = inf(b).parking || ''; return /\bfree\b/i.test(p) && !/\bfree (spaces|spots|places)|no free|not free/i.test(p); }
   function addInfo(arr, S, N, hasCountry) {
     var o = hasCountry ? { country: N } : {};
     var sfx = '-in-' + S;

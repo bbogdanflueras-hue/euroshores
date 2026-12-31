@@ -98,7 +98,7 @@ function seasonGroups(list) {
 
 
 let EXTRA_G = []; try { EXTRA_G = JSON.parse(fs.readFileSync(path.join(ROOT, 'gen', 'extra-guides.json'), 'utf8')); } catch (e) {}
-const GUIDES = D.GUIDES.concat(EXTRA_G).map(g => Object.assign({}, g, { slug: slug(g.title), ptitle: plain(g.title) }));
+const GUIDES = D.GUIDES.concat(EXTRA_G).map(g => Object.assign({}, g, { slug: g.slug || slug(g.title), ptitle: plain(g.title) }));
 const countries = {};
 BU.forEach(b => { (countries[b.country] = countries[b.country] || { name: b.country, cc: b.cc, slug: slug(b.country), list: [] }).list.push(b); });
 Object.values(countries).forEach(c => c.list.sort((a, b) => b.rating - a.rating));
@@ -508,7 +508,7 @@ function nudismFor(b) { if (b.cc === 'TR') return 'Forbidden. Public nudity is n
 function confTag(k, s) {
   if (k === 'shoes' || k === 'nudism' || !s) return '';
   const st = ' style="font-size:.72em;padding:1px 7px;border-radius:9px;white-space:nowrap;margin-left:6px;';
-  if (/unconfirmed|not found|not checked|unclear|unknown|could not confirm|not verified|uncertain/i.test(s)) return '<span' + st + 'background:#fdecea;color:#8a2a1c">Unconfirmed</span>';
+  if (/^(?!.*Current price unknown\.$).*(unconfirmed|not found|not checked|unclear|unknown|could not confirm|not verified|uncertain)/i.test(s)) return '<span' + st + 'background:#fdecea;color:#8a2a1c">Unconfirmed</span>';
   return '';
 }
 
@@ -533,10 +533,17 @@ function famAnswer(b) {
   return out.join(' ');
 }
 
+function tidyFee(t, faq) {
+  FEE_UNK.lastIndex = 0; if (!FEE_UNK.test(String(t))) return t; FEE_UNK.lastIndex = 0;
+  const r = String(t).replace(FEE_UNK, '').replace(/\s+([.;,])/g, '$1').replace(/[\s;,.]+$/, '').trim();
+  if ((r.match(/\(/g) || []).length !== (r.match(/\)/g) || []).length) return t;
+  return r ? r + '. ' + (faq ? 'We could not confirm the current price.' : 'Current price unknown.') : t;
+}
 function infoBox(b) {
   const base = INFO[b.slug] || {};
   const i = Object.assign({}, base, { shoes: shoesFor(b, base), nudism: nudismFor(b) });
   const generic = base.food === 'Cafes, bars or restaurants are close by.';
+  ['parking', 'sunbeds'].forEach(k => { if (i[k]) i[k] = tidyFee(i[k], false); });
   const rows = INFO_ROWS.filter(r => i[r[0]] && !/not confirmed/i.test(i[r[0]]) && (!generic || r[0] === 'shoes' || r[0] === 'nudism')); if (!rows.length) return '';
   return '<h2>Practical info for ' + esc(b.name) + '</h2>\n<table class="info">' + rows.map(r => '<tr><th>' + r[1] + '</th><td>' + esc(i[r[0]]) + confTag(r[0], i[r[0]]) + '</td></tr>').join('') + '</table>\n<p class="credit"><b>Unconfirmed</b> marks a detail we could not confirm; details without a label can still change. Last verified: October 2026, from tourism pages, visitor guides and recent reports. Prices and rules change by season.</p>';
 }
@@ -841,12 +848,19 @@ const ACC_VAR = {
   Moderate: [ACC_NOTE.Moderate, 'Getting here takes a little effort: expect stairs, a short walk or an uneven track, and wear proper shoes rather than flip-flops.', 'The approach is moderate, with a short walk or rough ground, so sensible footwear and water are a good idea.', 'Access is rated moderate. See the practical info on this page for how to reach the beach and where to park.'],
   Challenging: [ACC_NOTE.Challenging, 'This is a demanding approach with a steep hike; carry plenty of water, start early and leave enough daylight for the return.', 'Reaching the beach involves a steep and tiring walk, so go prepared with water, sturdy shoes and time to spare.', 'Expect a hard walk in and out; start early in the day and do not underestimate the climb back.']
 };
+// Drops "fee unconfirmed" and similar phrases, so an unknown fee is never read as a paid car park.
+const FEE_UNK = /[;,.]?\s*\(?(but\s+)?(the\s+)?(parking\s+)?(fees?|prices?|pricing|charges?|costs?)\s+(is\s+|are\s+)?(unconfirmed|not confirmed|not found|unknown|unclear)\)?/gi;
+function parkCls(p) {
+  const q = String(p || '').replace(FEE_UNK, '');
+  const paid = /\bpaid\b|\bfees?\b|\u20ac|\beur\b|\beuros?\b|\bcharge|ticket machine|\bpay[- ]parking/i.test(q) && !/no (parking )?fees?\b|not paid|no charge/i.test(q);
+  const free = /\bfree\b/i.test(q) && !/\bfree (spaces|spots|places)|no free|not free|not confirmed for free/i.test(q);
+  return paid && free ? 'Free and paid' : paid ? 'Paid' : free ? 'Free' : '';
+}
 function parkShort(b) {
   const p = String((INFO[b.slug] || {}).parking || b.park || '');
   if (!p) return '';
-  if (/^\s*(boat only|no car|no road|on foot only|no parking)/i.test(p) || /boat only/i.test(b.park || '')) return 'No car access';
-  const paid = /\bpaid\b|\bfees?\b|\u20ac|\beur\b|\beuros?\b|\bcharge/i.test(p) && !/no (parking )?fee|not paid/i.test(p), free = /\bfree\b/i.test(p) && !/free (spaces|spots|places)/i.test(p);
-  return paid && free ? 'Free and paid' : paid ? 'Paid' : free ? 'Free' : '';
+  if (/^\s*(boat only|no car|no road|on foot only|no parking(?! details))/i.test(p) || /boat only/i.test(b.park || '')) return 'No car access';
+  return parkCls(p);
 }
 function nearTable(b, more, nearD) {
   const L = (more || []).filter(x => nearD && nearD[x.id] != null && nearD[x.id] <= NEAR_KM).slice(0, 5);
@@ -906,8 +920,7 @@ function rdFacts(b) {
   const p = String(b.park || '');
   let pk = '';
   if (/boat only|no car|no road|on foot only|no parking/i.test(p)) pk = 'No car access';
-  else if (/free/i.test(p) && !/paid|fee|€|eur/i.test(p)) pk = 'Free';
-  else if (/paid|fee|€|eur|charge/i.test(p)) pk = 'Paid';
+  else if (parkCls((INFO[b.slug] || {}).parking || p)) pk = parkCls((INFO[b.slug] || {}).parking || p);
   else if (p) { pk = p.split(/[,;(:]| - |\u2014|&mdash;/)[0].trim(); if (pk.length > 34) pk = /car parks?|parking lots?|parking area|large lot|small lots?/i.test(p) ? 'Car park nearby' : /street|roadside|along the road/i.test(p) ? 'Street parking' : 'See details below'; }
   if (pk) f.push(['park', 'Parking', pk]);
   const fc = String(b.fac || '');
@@ -967,8 +980,8 @@ B.forEach(b => {
     ['Is ' + b.name + ' good for children?', famAnswer(b)]
   ];
   const inf = INFO[b.slug]; const nodot = s => String(s).replace(/[.\s]+$/, '');
-  if (inf && (inf.parking || inf.camper)) faqs.push(['Is there parking at ' + b.name + '?', [inf.parking, inf.camper && ('Campers and motorhomes: ' + inf.camper)].filter(Boolean).map(nodot).join('. ') + '. Fees and rules change, so confirm locally.']);
-  if (inf && inf.sunbeds) faqs.push(['Are there sunbeds at ' + b.name + '?', nodot(inf.sunbeds) + '. Prices are approximate and change by season.']);
+  if (inf && (inf.parking || inf.camper)) faqs.push(['Is there parking at ' + b.name + '?', [tidyFee(inf.parking || '', true), inf.camper && ('Campers and motorhomes: ' + inf.camper)].filter(Boolean).map(nodot).join('. ') + '. Fees and rules change, so confirm locally.']);
+  if (inf && inf.sunbeds) faqs.push(['Are there sunbeds at ' + b.name + '?', (tidyFee(inf.sunbeds, true) !== inf.sunbeds ? tidyFee(inf.sunbeds, true) : /^\s*(none|no\b|nothing)/i.test(inf.sunbeds) ? nodot(inf.sunbeds) + '.' : nodot(inf.sunbeds) + '. Prices are approximate and change by season.')]);
   faqs.push(['Do you need water shoes at ' + b.name + '?', shoesFor(b, inf || {})]);
   if (nudismFor(b)) faqs.push(['Is nudism allowed at ' + b.name + '?', nudismFor(b)]);
   const tcands = [b.name + ', ' + b.country + ' - Best Time, Parking & Tips | ' + NAME, b.name + ', ' + b.country + ' - Best Time & Tips | ' + NAME, b.name + ' - Best Time, Parking & Tips | ' + NAME, b.name + ' - Best Time & Tips | ' + NAME, b.name + ', ' + b.country + ' - Beach Guide | ' + NAME, b.name + ' - Beach Guide | ' + NAME, b.name + ', ' + b.country + ' | ' + NAME];
