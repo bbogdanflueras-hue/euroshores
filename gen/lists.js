@@ -19,9 +19,11 @@ module.exports = function (c) {
   function monthsOf(b) { return seasonMonths(b.season) || []; }
   function add(id, cat, h1, crit, arr, o) {
     o = o || {};
+    // Beaches closed by the authorities do not belong in recommendation lists (the full set still decides which lists are duplicates)
+    var allArr = arr; arr = arr.filter(function (b) { return b.id !== 'benijo' && b.id !== 'redbeach'; });
     var min = o.min || 4; if (arr.length < min) return;
     var list = top(arr, o.n || 40);
-    var key = list.map(function (b) { return b.id; }).sort().join(',') + '|' + (o.country || '');
+    var key = top(allArr, o.n || 40).map(function (b) { return b.id; }).sort().join(',') + '|' + (o.country || '');
     if (seen[key]) return; seen[key] = 1;
     var d = { slug: id, cat: cat, h1: h1, crit: crit, list: list, all: arr, total: arr.length, country: o.country || '', how: o.how || '' };
     defs.push(d); by[id] = d;
