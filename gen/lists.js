@@ -34,7 +34,7 @@ module.exports = function (c) {
     top: 'Ranked by our editorial score, which weighs scenery, water quality, access and facilities.',
     type: 'Included when the shoreline is mostly of this type, then ranked by our editorial score.',
     easy: 'Included when our access rating is Easy (a short, flat walk or direct road access), then ranked by editorial score.',
-    family: 'Included when access is rated Easy and the shore is sand or pink sand, which is gentler for children, then ranked by editorial score. Beaches known for strong surf or currents are left out.',
+    family: 'Included when access is rated Easy and the shore is sand or pink sand, which is gentler for children, then ranked by editorial score. Beaches we know for strong surf are left out. Any sea can turn rough on a windy day, so swim near a lifeguard and follow the flags.',
     gem: 'Included when we flag the beach as a hidden gem, meaning it is quieter than the headline beaches nearby, then ranked by editorial score.',
     month: 'Included when the beach usual swimming season covers the month, then ranked by editorial score.'
   };
